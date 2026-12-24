@@ -651,9 +651,10 @@
   let _builderAdPushed = false;
   function ensureBuilderAd() {
     if (_builderAdPushed) return;
-    const ins = document.querySelector('.ad-slot-left .adsbygoogle');
-    if (!ins) return;
-    const r = ins.getBoundingClientRect();
+    const box = document.querySelector('.ad-slot-left');
+    const ins = box && box.querySelector('.adsbygoogle');
+    if (!box || !ins) return;
+    const r = box.getBoundingClientRect();
     if (r.width < 50 || r.height < 20) return;
     _builderAdPushed = true;
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* ignore */ }
