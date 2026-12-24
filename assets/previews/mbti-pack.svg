@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="376" viewBox="0 0 480 376" role="img" aria-label="ReadMe.kit widget">
+<title>ReadMe.kit widget</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7f6fd"/><stop offset="100%" stop-color="#e7e4f9"/></linearGradient><clipPath id="cc"><rect width="480" height="376" rx="24"/></clipPath></defs>
+<g clip-path="url(#cc)"><rect width="480" height="376" rx="24" fill="url(#bg)"/></g>
+<rect x="0.5" y="0.5" width="479" height="375" rx="24" fill="none" stroke="rgba(155,143,232,0.25)" stroke-width="1"/>
+<rect x="28" y="28" width="198.1" height="38" rx="19" fill="rgba(0,201,167,0.16)" stroke="rgba(0,201,167,0.42)" stroke-width="1"/>
+<circle cx="45" cy="47" r="4.5" fill="#00c9a7"/>
+<text x="58" y="52" font-family="'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Liberation Sans','Apple SD Gothic Neo','Noto Sans KR','Noto Sans SC','PingFang SC','Microsoft YaHei','Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="14" font-weight="700" fill="#00c9a7">ENFP · Campaigner</text><rect x="28" y="76" width="180.1" height="38" rx="19" fill="rgba(72,61,139,0.16)" stroke="rgba(72,61,139,0.42)" stroke-width="1"/>
+<circle cx="45" cy="95" r="4.5" fill="#483d8b"/>
+<text x="58" y="100" font-family="'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Liberation Sans','Apple SD Gothic Neo','Noto Sans KR','Noto Sans SC','PingFang SC','Microsoft YaHei','Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="14" font-weight="700" fill="#483d8b">INTJ · Architect</text><rect x="28" y="124" width="175.4" height="38" rx="19" fill="rgba(46,139,87,0.16)" stroke="rgba(46,139,87,0.42)" stroke-width="1"/>
+<circle cx="45" cy="143" r="4.5" fill="#2e8b57"/>
+<text x="58" y="148" font-family="'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Liberation Sans','Apple SD Gothic Neo','Noto Sans KR','Noto Sans SC','PingFang SC','Microsoft YaHei','Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="14" font-weight="700" fill="#2e8b57">INFJ · Advocate</text><rect x="28" y="172" width="172.5" height="38" rx="19" fill="rgba(123,104,238,0.16)" stroke="rgba(123,104,238,0.42)" stroke-width="1"/>
+<circle cx="45" cy="191" r="4.5" fill="#7b68ee"/>
+<text x="58" y="196" font-family="'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Liberation Sans','Apple SD Gothic Neo','Noto Sans KR','Noto Sans SC','PingFang SC','Microsoft YaHei','Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="14" font-weight="700" fill="#7b68ee">ENTP · Debater</text><rect x="28" y="220" width="174.8" height="38" rx="19" fill="rgba(60,179,113,0.16)" stroke="rgba(60,179,113,0.42)" stroke-width="1"/>
+<circle cx="45" cy="239" r="4.5" fill="#3cb371"/>
+<text x="58" y="244" font-family="'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Liberation Sans','Apple SD Gothic Neo','Noto Sans KR','Noto Sans SC','PingFang SC','Microsoft YaHei','Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="14" font-weight="700" fill="#3cb371">INFP · Mediator</text><rect x="28" y="268" width="171.9" height="38" rx="19" fill="rgba(205,133,63,0.16)" stroke="rgba(205,133,63,0.42)" stroke-width="1"/>
+<circle cx="45" cy="287" r="4.5" fill="#cd853f"/>
+<text x="58" y="292" font-family="'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Liberation Sans','Apple SD Gothic Neo','Noto Sans KR','Noto Sans SC','PingFang SC','Microsoft YaHei','Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="14" font-weight="700" fill="#cd853f">ISTP · Virtuoso</text>
+<a href="https://github.com/Yazii4362/ReadMe.kit" target="_blank" rel="noopener"><rect x="162.7" y="318" width="154.6" height="22" rx="11" fill="rgba(13,13,22,0.05)" stroke="rgba(13,13,22,0.09)" stroke-width="1"/>
+<circle cx="174.7" cy="329" r="3" fill="#9b8fe8"/>
+<text x="181.7" y="332.5" font-family="'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Liberation Sans','Apple SD Gothic Neo','Noto Sans KR','Noto Sans SC','PingFang SC','Microsoft YaHei','Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="10.5" font-weight="700" fill="rgba(13,13,22,0.64)" letter-spacing="0.1">Made with ReadMe.kit</text>
+<text x="308.3" y="332.5" text-anchor="end" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Noto Color Emoji SVGinOT','Segoe UI Symbol',sans-serif" font-size="10">⚡</text></a>
+</svg>

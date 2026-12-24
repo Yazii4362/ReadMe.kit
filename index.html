@@ -1,598 +1,241 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="naver-site-verification" content="d3cf9f8cacf2d3e321857160ba601cabeebcd3ba" />
-  <meta name="title" content="ReadMe.kit — 개발자·디자이너를 위한 GitHub·Notion 브랜딩 위젯">
-  <meta name="description" content="MBTI 뱃지, 현재 상태 카드, 기술 스택 배지까지. GitHub README와 Notion 바이오로 나를 브랜딩하는 무료 위젯 빌더. 코딩 없이 Markdown 한 줄.">
-  <meta name="keywords" content="GitHub README 위젯, Notion 바이오, 개발자 브랜딩, MBTI 뱃지, 기술스택 배지, 프로필 꾸미기">
-  <meta property="og:title" content="ReadMe.kit — 개발자·디자이너를 위한 GitHub·Notion 브랜딩 위젯">
-  <meta property="og:description" content="MBTI 뱃지, 현재 상태 카드, 기술 스택 배지까지. GitHub README와 Notion 바이오로 나를 브랜딩하는 무료 위젯 빌더.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://readme.kit/">
-  <meta property="og:image" content="https://readme.kit/assets/images/og-image.png">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GitHub Profile README Generator &amp; Widget Studio — ReadMe.kit</title>
+  <meta name="description" content="Free GitHub profile README generator: 109 designer-made widgets — stats cards, tech stack badges, MBTI badges, banners and link hubs. Pick a template, type your name, copy one line of Markdown. No sign-up. EN / 中文 / 한국어.">
+  <meta name="keywords" content="GitHub profile README generator, README widget, GitHub stats card, tech stack badges, MBTI badge, shields.io badge, profile README builder, GitHub profile README">
+  <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#09090E">
-  <link rel="canonical" href="https://readme.kit/">
-  <link rel="icon" href="/favicon.ico">
-
-  <title>ReadMe.kit — GitHub & Notion 개발자 브랜딩 위젯 빌더</title>
-
-  <!-- Fonts: token.css (Pretendard + LaundryGothic) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
+  <meta name="naver-site-verification" content="d3cf9f8cacf2d3e321857160ba601cabeebcd3ba">
+  <meta name="msvalidate.01" content="A2891CCBCAC29E2D299E1DC3D15D3A97">
+  <link rel="canonical" href="https://readmekit.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ReadMe.kit">
+  <meta property="og:title" content="GitHub Profile README Generator &amp; Widget Studio — ReadMe.kit">
+  <meta property="og:description" content="109 free designer widgets for your GitHub profile README. Stats cards, tech badges, MBTI badges, banners. One line of Markdown, no code, no sign-up.">
+  <meta property="og:url" content="https://readmekit.vercel.app/">
+  <meta property="og:image" content="https://readmekit.vercel.app/assets/images/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GitHub Profile README Generator &amp; Widget Studio — ReadMe.kit">
+  <meta name="twitter:description" content="109 free designer widgets for your GitHub profile README. One line of Markdown, no sign-up.">
+  <meta name="twitter:image" content="https://readmekit.vercel.app/assets/images/og.jpg">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="assets/css/token.css">
   <link rel="stylesheet" href="assets/css/common.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3376087818534224" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ReadMe.kit",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web",
+    "url": "https://readmekit.vercel.app/",
+    "description": "Free GitHub profile README generator and widget studio with 109 designer templates.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "featureList": ["GitHub profile README widgets", "SVG widget generator", "Markdown & HTML export", "EN / ZH / KO"]
+  }
+  </script>
 </head>
-<body class="page-landing">
+<body>
 
-<!-- Schema.org -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "ReadMe.kit",
-  "url": "https://readme.kit",
-  "description": "GitHub README와 Notion 바이오로 나를 브랜딩하는 개발자·디자이너를 위한 무료 위젯 빌더"
-}
-</script>
-
-<!-- ── NAV ── -->
-<nav class="nav">
-  <a href="index.html" class="nav-logo">
-    <div class="nav-logo-icon"><img src="assets/images/readmekit.symbol.png" alt="ReadMe.kit" width="28" height="28" style="object-fit:contain;"></div>
-    ReadMe.kit
+<header class="nav">
+  <a href="index.html" class="nav-logo" aria-label="ReadMe.kit home">
+    <img src="assets/images/favicon.png" alt="" width="30" height="30">
+    <span>ReadMe<span class="dot">.kit</span></span>
   </a>
-  <ul class="nav-links">
-    <li><a href="gallery.html">갤러리</a></li>
-    <li><a href="docs/showcase/reviews.html">쇼케이스</a></li>
-    <li><a href="docs/showcase/notion-portfolio.html">가이드</a></li>
-    <li><a href="about.html">소개</a></li>
-  </ul>
+  <nav class="nav-links" id="nav-menu" aria-label="Main">
+    <a href="gallery.html" data-i18n="nav.gallery">Gallery</a>
+    <a href="builder.html" data-i18n="nav.builder">Builder</a>
+    <a href="about.html" data-i18n="nav.about">About</a>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang-btn="en">EN</button>
+      <button type="button" data-lang-btn="zh">中文</button>
+      <button type="button" data-lang-btn="ko">한국어</button>
+    </div>
+  </nav>
   <div class="nav-actions">
-    <button class="theme-toggle" id="themeToggle" aria-label="테마 전환" title="다크/라이트 모드 전환">🌙</button>
-    <a href="builder.html" class="btn-nav-cta">위젯 만들기 →</a>
+    <a href="builder.html" class="nav-cta" data-i18n="nav.ctaArrow">Open Builder →</a>
+    <button class="nav-toggle" id="nav-mobile-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
-</nav>
+</header>
 
-<!-- ── HERO ── -->
-<section class="hero" aria-labelledby="hero-heading">
-  <div class="hero-left">
-    <div class="hero-eyebrow">For Developers &amp; Designers</div>
-    <h1 class="hero-h1" id="hero-heading">
-      GitHub과 Notion으로<br>
-      <span class="grad">나를 브랜딩</span>하세요
-    </h1>
-    <p class="hero-desc">
-      채용 담당자도, 협업 파트너도, 클라이언트도 —
-      처음엔 GitHub 프로필과 Notion 바이오를 봅니다.
-      MBTI 뱃지, 현재 상태 카드, 기술 스택 배지로
-      코드 너머의 나를 보여주세요.
-    </p>
-    <div class="hero-btns">
-      <a href="builder.html" class="btn-primary">브랜딩 시작하기 →</a>
-      <a href="docs/showcase/reviews.html" class="btn-ghost">포트폴리오 보기</a>
+<main>
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-h1">
+    <div class="hero-copy">
+      <p class="eyebrow" data-i18n="hero.eyebrow">GitHub Profile README Generator &amp; Widget Studio</p>
+      <h1 id="hero-h1"><span data-i18n="hero.h1a">Your GitHub README,</span><br><span class="grad" data-i18n="hero.h1b">designed in 60 seconds.</span></h1>
+      <p class="hero-desc" data-i18n="hero.desc"></p>
+      <div class="hero-btns">
+        <a href="builder.html" class="rk-btn rk-btn-primary" data-i18n="hero.cta1">Start building — free →</a>
+        <a href="gallery.html" class="rk-btn rk-btn-ghost" data-i18n="hero.cta2">Browse 109 templates</a>
+      </div>
+      <div class="hero-trust">
+        <span class="trust-pill"><span class="dot"></span><span data-i18n="hero.trust1"></span></span>
+        <span class="trust-pill"><span class="dot"></span><span data-i18n="hero.trust2"></span></span>
+        <span class="trust-pill"><span class="dot"></span><span data-i18n="hero.trust3"></span></span>
+        <span class="trust-pill"><span class="dot"></span><span data-i18n="hero.trust4"></span></span>
+      </div>
     </div>
-    <div class="hero-trust">
-      <span class="trust-pill">✓ 완전 무료</span>
-      <span class="trust-pill"><span class="dot"></span>회원가입 없음</span>
-      <span class="trust-pill"><span class="dot"></span>GitHub + Notion 지원</span>
-      <span class="trust-pill"><span class="dot"></span>Markdown 한 줄</span>
+    <div class="hero-visual">
+      <div class="hero-frame">
+        <img src="assets/images/hero.webp" alt="ReadMe.kit widget shown inside a GitHub profile dashboard on a laptop" width="900" height="1205" fetchpriority="high">
+      </div>
+      <div class="hero-float f1"><span class="status-dot"></span><span data-i18n="hero.pill1">Currently Coding</span></div>
+      <div class="hero-float f2"><b>ENFP</b> · Developer</div>
+      <div class="hero-float f3"><span>React</span><span>TypeScript</span><span>Next.js</span></div>
+    </div>
+  </section>
+
+  <!-- LIVE WIDGET SHOWCASE -->
+  <section class="section" aria-labelledby="showcase-h2">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow" data-i18n="showcase.label"></p>
+        <h2 class="rk-h2" id="showcase-h2" data-i18n="showcase.title"></h2>
+      </div>
+      <p class="rk-lead" data-i18n="showcase.desc"></p>
+    </div>
+    <div class="show-row">
+      <div class="show-tile wide"><img src="assets/previews/stats-05.svg" alt="Dark Candy stats widget" width="480" height="300" loading="lazy"></div>
+      <div class="show-tile"><img src="assets/previews/links-01.svg" alt="Pill row link widget" width="480" height="300" loading="lazy"></div>
+      <div class="show-tile"><img src="assets/previews/tech-04.svg" alt="Pastel Burst tech badge widget" width="480" height="300" loading="lazy"></div>
+      <div class="show-tile"><img src="assets/previews/profile-02.svg" alt="Dark Hero profile widget" width="480" height="300" loading="lazy"></div>
+      <div class="show-tile"><img src="assets/previews/mbti-enfp.svg" alt="MBTI ENFP badge widget" width="480" height="300" loading="lazy"></div>
+      <div class="show-tile wide"><img src="assets/previews/banner-01.svg" alt="Wave Pink banner widget" width="480" height="300" loading="lazy"></div>
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- FEATURED TEMPLATES (rendered from templates.js) -->
+  <section class="section" aria-labelledby="gallery-h2">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow" data-i18n="gallery.label"></p>
+        <h2 class="rk-h2" id="gallery-h2" data-i18n="gallery.title"></h2>
+        <p class="rk-lead" data-i18n="gallery.desc"></p>
+      </div>
+      <a href="gallery.html" class="rk-btn rk-btn-ghost" data-i18n="gallery.all">View all 109 templates →</a>
+    </div>
+    <div class="tpl-grid" id="featured-grid"></div>
+    <div class="tpl-grid-more"><a href="gallery.html" class="rk-btn rk-btn-violet" data-i18n="gallery.all">View all 109 templates →</a></div>
+  </section>
+
+  <!-- AD SLOT -->
+  <div class="ad-slot">
+    <div class="ad-slot-inner">
+      <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3376087818534224" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
     </div>
   </div>
 
-  <div class="hero-visual" aria-hidden="true">
-    <div class="hero-img-wrap">
-      <!-- Flow AI 생성 이미지로 교체: assets/images/hero-mockup.jpg -->
-      <img src="assets/images/main.jpeg"
-           alt="ReadMe.kit 위젯이 적용된 GitHub 프로필 대시보드"
-           onerror="this.parentElement.classList.add('img-error')">
+  <!-- HOW IT WORKS -->
+  <section class="section" aria-labelledby="how-h2">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow" data-i18n="how.label"></p>
+        <h2 class="rk-h2" id="how-h2" data-i18n="how.title"></h2>
+      </div>
     </div>
-
-    <!-- Floating badges -->
-    <div class="hero-badge-float b1">
-      <div class="badge-dot" style="background:#D4F53C;box-shadow:0 0 8px rgba(212,245,60,0.7)"></div>
-      🟢 Currently Coding
-    </div>
-    <div class="hero-badge-float b2">
-      <span style="background:linear-gradient(135deg,#A78BFA,#D4F53C);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:var(--font-heading);font-weight:800;font-size:14px;">INFJ</span>
-      &nbsp;· The Advocate
-    </div>
-    <div class="hero-badge-float b3">
-      <span style="font-family:var(--font-mono);font-size:11px;color:#A78BFA">React</span>
-      <span style="font-family:var(--font-mono);font-size:11px;color:#A78BFA">TypeScript</span>
-      <span style="font-family:var(--font-mono);font-size:11px;color:#D4F53C">Next.js</span>
-    </div>
-  </div>
-</section>
-
-<hr class="section-divider">
-
-<!-- ── BADGE SHOWCASE ── -->
-<section class="badge-showcase" aria-labelledby="badge-heading">
-  <div class="badge-showcase-inner">
-    <p class="section-label">Badge System</p>
-    <h2 class="section-title" id="badge-heading">
-      나를 표현하는<br>위젯들
-    </h2>
-    <p class="section-desc" style="margin-top:12px">
-      Stats 카드부터 MBTI 뱃지, 현재 상태까지 —
-      모든 위젯의 기본 컬러는 ReadMe.kit 브랜드 팔레트로 세팅되어 있어요.
-    </p>
-
-    <div class="badge-showcase-grid">
-
-      <!-- Stats Card (Image 1 style) -->
-      <div class="widget-stats-card" role="img" aria-label="GitHub Stats 위젯 예시">
-        <div class="stats-card-header">
-          <div class="stats-card-avatar"></div>
-          <div>
-            <div class="stats-card-name">@yourhandle</div>
-            <div class="stats-card-handle">GitHub Stats · ReadMe.kit</div>
-          </div>
-        </div>
-        <div class="stats-rows">
-          <div class="stats-row">
-            <div class="stats-row-icon">⭑</div>
-            <div class="stats-bar-track">
-              <div class="stats-bar-fill" style="width:88%"></div>
-            </div>
-            <div class="stats-bar-val">2.8k</div>
-          </div>
-          <div class="stats-row">
-            <div class="stats-row-icon">⑂</div>
-            <div class="stats-bar-track">
-              <div class="stats-bar-fill" style="width:65%"></div>
-            </div>
-            <div class="stats-bar-val">142</div>
-          </div>
-          <div class="stats-row">
-            <div class="stats-row-icon">◉</div>
-            <div class="stats-bar-track">
-              <div class="stats-bar-fill" style="width:55%"></div>
-            </div>
-            <div class="stats-bar-val">381</div>
-          </div>
-          <div class="stats-row">
-            <div class="stats-row-icon">⊙</div>
-            <div class="stats-bar-track">
-              <div class="stats-bar-fill" style="width:70%"></div>
-            </div>
-            <div class="stats-bar-val">97</div>
-          </div>
-          <div class="stats-row">
-            <div class="stats-row-icon">⇄</div>
-            <div class="stats-bar-track">
-              <div class="stats-bar-fill" style="width:45%"></div>
-            </div>
-            <div class="stats-bar-val">64</div>
-          </div>
-          <div class="stats-row">
-            <div class="stats-row-icon">○</div>
-            <div class="stats-bar-track">
-              <div class="stats-bar-fill" style="width:38%"></div>
-            </div>
-            <div class="stats-bar-val">1.2k</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Badge Examples -->
-      <div class="badge-examples">
-
-        <!-- MBTI -->
-        <div>
-          <div class="badge-group-label">MBTI 뱃지</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <div class="badge-mbti">
-              <span class="type-letters">INFJ</span>
-              <span class="label">The Advocate</span>
-            </div>
-            <div class="badge-mbti" style="background:rgba(212,245,60,0.07);border-color:rgba(212,245,60,0.2);color:#8aaa00">
-              <span class="type-letters">ENFP</span>
-              <span class="label">The Campaigner</span>
-            </div>
-            <div class="badge-mbti" style="background:rgba(167,139,250,0.08);border-color:rgba(167,139,250,0.2)">
-              <span class="type-letters">INTJ</span>
-              <span class="label">The Architect</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Status -->
-        <div>
-          <div class="badge-group-label">현재 상태 뱃지</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <div class="badge-status">
-              <div class="status-dot"></div>
-              🟢 Currently Coding
-            </div>
-            <div class="badge-status" style="background:rgba(167,139,250,0.07);border-color:rgba(167,139,250,0.2);color:var(--violet)">
-              <div class="status-dot" style="background:var(--violet);box-shadow:0 0 8px rgba(167,139,250,0.7)"></div>
-              🎧 Deep Focus
-            </div>
-            <div class="badge-status" style="background:rgba(255,200,100,0.07);border-color:rgba(255,200,100,0.2);color:#e6a32e">
-              <div class="status-dot" style="background:#e6a32e;box-shadow:0 0 8px rgba(230,163,46,0.7)"></div>
-              ☕ Coffee Break
-            </div>
-          </div>
-        </div>
-
-        <!-- Tech Stack -->
-        <div>
-          <div class="badge-group-label">기술 스택 배지</div>
-          <div class="badge-tech-row">
-            <div class="badge-tech"><span class="tech-dot" style="background:#61DAFB"></span>React</div>
-            <div class="badge-tech"><span class="tech-dot" style="background:#3178C6"></span>TypeScript</div>
-            <div class="badge-tech"><span class="tech-dot" style="background:#000000;border:1px solid #fff3"></span>Next.js</div>
-            <div class="badge-tech"><span class="tech-dot" style="background:#F7DF1E"></span>JavaScript</div>
-            <div class="badge-tech"><span class="tech-dot" style="background:#3776AB"></span>Python</div>
-            <div class="badge-tech"><span class="tech-dot" style="background:#FF6B6B"></span>Figma</div>
-          </div>
-        </div>
-
-        <!-- Role + Vibe -->
-        <div>
-          <div class="badge-group-label">역할 · 바이브 뱃지</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <div class="badge-role"><span class="role-icon">👨‍💻</span>Frontend Dev</div>
-            <div class="badge-role"><span class="role-icon">🎨</span>UX Designer</div>
-            <div class="badge-vibe">🦉 Night Owl</div>
-            <div class="badge-vibe">🏡 Remote Worker</div>
-            <div class="badge-vibe">☕ Coffee Addict</div>
-          </div>
-        </div>
-
-      </div><!-- /badge-examples -->
-    </div><!-- /badge-showcase-grid -->
-  </div>
-</section>
-
-<!-- ── AD SLOT ── -->
-<div class="ad-slot">
-  <div class="ad-slot-inner">
-    <ins class="adsbygoogle" style="display:block"
-         data-ad-client="ca-pub-REPLACE"
-         data-ad-slot="REPLACE"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-  </div>
-</div>
-
-<!-- ── GALLERY PREVIEW ── -->
-<section class="gallery-section" id="gallery" aria-labelledby="gallery-heading">
-  <div class="gallery-header">
-    <div>
-      <p class="section-label">Widget Gallery</p>
-      <h2 class="section-title" id="gallery-heading">나를 표현할<br>위젯을 고르세요</h2>
-    </div>
-    <p class="section-desc">
-      GitHub README에도, Notion 바이오에도.
-      클릭 한 번으로 빌더가 열려요.
-    </p>
-  </div>
-
-  <div class="gallery-grid" role="list">
-
-    <!-- Stats Card -->
-    <article class="g-card" role="listitem">
-      <div class="g-thumb thumb-dark" aria-hidden="true">
-        <div class="mini-stats">
-          <div class="mini-row"><div class="mini-icon"></div><div class="mini-track"><div class="mini-fill" style="width:90%"></div></div></div>
-          <div class="mini-row"><div class="mini-icon"></div><div class="mini-track"><div class="mini-fill" style="width:65%"></div></div></div>
-          <div class="mini-row"><div class="mini-icon"></div><div class="mini-track"><div class="mini-fill" style="width:45%"></div></div></div>
-          <div class="mini-row"><div class="mini-icon"></div><div class="mini-track"><div class="mini-fill" style="width:72%"></div></div></div>
-        </div>
-      </div>
-      <div class="g-info">
-        <div class="g-cat">Stats</div>
-        <div class="g-name">GitHub Stats Bar</div>
-        <a href="builder.html?template=stats-01" class="g-use-btn">사용하기 →</a>
-      </div>
-    </article>
-
-    <!-- MBTI -->
-    <article class="g-card" role="listitem">
-      <div class="g-thumb thumb-violet" aria-hidden="true">
-        <div class="mini-mbti-wrap">
-          <div class="mini-mbti-type">INFJ</div>
-          <div class="mini-mbti-name">The Advocate</div>
-          <div style="margin-top:8px;display:flex;gap:5px">
-            <div class="mini-badge mb-violet">I</div>
-            <div class="mini-badge mb-violet">N</div>
-            <div class="mini-badge mb-lime">F</div>
-            <div class="mini-badge mb-lime">J</div>
-          </div>
-        </div>
-      </div>
-      <div class="g-info">
-        <div class="g-cat">Identity</div>
-        <div class="g-name">MBTI 뱃지 카드</div>
-        <a href="builder.html?template=mbti-01" class="g-use-btn">사용하기 →</a>
-      </div>
-    </article>
-
-    <!-- Status -->
-    <article class="g-card" role="listitem">
-      <div class="g-thumb thumb-dark" aria-hidden="true">
-        <div class="mini-status-wrap">
-          <div class="mini-status-pill msp-lime">
-            <div class="msp-dot" style="background:#D4F53C"></div>
-            🟢 Currently Coding
-          </div>
-          <div class="mini-status-pill msp-violet">
-            <div class="msp-dot" style="background:#A78BFA"></div>
-            🎧 Deep Focus
-          </div>
-          <div class="mini-status-pill" style="background:rgba(255,200,100,0.1);border:1px solid rgba(255,200,100,0.2);color:#c4862a;font-family:var(--font-mono);font-size:9px;font-weight:600;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px">
-            <div class="msp-dot" style="background:#e6a32e"></div>
-            ☕ Coffee Break
-          </div>
-        </div>
-      </div>
-      <div class="g-info">
-        <div class="g-cat">Status</div>
-        <div class="g-name">현재 상태 뱃지</div>
-        <a href="builder.html?template=status-01" class="g-use-btn">사용하기 →</a>
-      </div>
-    </article>
-
-    <!-- Profile Card -->
-    <article class="g-card" role="listitem">
-      <div class="g-thumb thumb-dark" aria-hidden="true">
-        <div class="mini-profile-card">
-          <div class="mini-avatar-row">
-            <div class="mini-avatar"></div>
-            <div>
-              <div class="mini-name-line"></div>
-              <div class="mini-handle-line"></div>
-            </div>
-          </div>
-          <div class="mini-line" style="width:80%"></div>
-          <div class="mini-line" style="width:60%"></div>
-          <div style="margin-top:8px;display:flex;gap:4px">
-            <div class="mini-badge mb-violet">React</div>
-            <div class="mini-badge mb-lime">Next.js</div>
-            <div class="mini-badge mb-gray">Figma</div>
-          </div>
-        </div>
-      </div>
-      <div class="g-info">
-        <div class="g-cat">Profile</div>
-        <div class="g-name">Dark Hero 프로필</div>
-        <a href="builder.html?template=profile-02" class="g-use-btn">사용하기 →</a>
-      </div>
-    </article>
-
-    <!-- Tech Stack -->
-    <article class="g-card" role="listitem">
-      <div class="g-thumb thumb-violet" aria-hidden="true">
-        <div style="display:flex;flex-direction:column;gap:6px;width:100%">
-          <div class="mini-badges">
-            <div class="mini-badge mb-violet">React</div>
-            <div class="mini-badge mb-gray">TypeScript</div>
-            <div class="mini-badge mb-lime">Next.js</div>
-          </div>
-          <div class="mini-badges">
-            <div class="mini-badge mb-gray">Python</div>
-            <div class="mini-badge mb-violet">Figma</div>
-            <div class="mini-badge mb-lime">Vercel</div>
-          </div>
-          <div class="mini-badges">
-            <div class="mini-badge mb-gray">Docker</div>
-            <div class="mini-badge mb-violet">AWS</div>
-          </div>
-        </div>
-      </div>
-      <div class="g-info">
-        <div class="g-cat">Tech</div>
-        <div class="g-name">Tech Stack 배지</div>
-        <a href="builder.html?template=tech-04" class="g-use-btn">사용하기 →</a>
-      </div>
-    </article>
-
-    <!-- Vibe -->
-    <article class="g-card" role="listitem">
-      <div class="g-thumb" style="background:linear-gradient(135deg,rgba(167,139,250,0.08),rgba(212,245,60,0.05))" aria-hidden="true">
-        <div style="display:flex;flex-direction:column;gap:8px;align-items:center;width:100%">
-          <div style="padding:6px 12px;background:linear-gradient(135deg,rgba(167,139,250,0.15),rgba(212,245,60,0.08));border:1px solid rgba(167,139,250,0.25);border-radius:100px;font-size:10px;font-weight:600;color:#A78BFA;font-family:var(--font-mono)">🦉 Night Owl</div>
-          <div style="padding:6px 12px;background:linear-gradient(135deg,rgba(212,245,60,0.1),rgba(167,139,250,0.05));border:1px solid rgba(212,245,60,0.2);border-radius:100px;font-size:10px;font-weight:600;color:#8aaa00;font-family:var(--font-mono)">🏡 Remote Worker</div>
-          <div style="padding:6px 12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:100px;font-size:10px;font-weight:600;color:rgba(240,238,248,0.5);font-family:var(--font-mono)">☕ Coffee Addict</div>
-        </div>
-      </div>
-      <div class="g-info">
-        <div class="g-cat">Vibe ✨</div>
-        <div class="g-name">개발자 바이브 뱃지</div>
-        <a href="builder.html?template=vibe-01" class="g-use-btn">사용하기 →</a>
-      </div>
-    </article>
-
-  </div>
-
-  <div class="gallery-more">
-    <a href="gallery.html" class="btn-ghost">70개 위젯 전체 보기 →</a>
-  </div>
-</section>
-
-<hr class="section-divider">
-
-<!-- ── HOW TO ── -->
-<section class="howto-section" aria-labelledby="howto-heading">
-  <div class="howto-inner">
-    <p class="section-label">How It Works</p>
-    <h2 class="section-title" id="howto-heading">3분이면 나만의<br>브랜드가 생겨요</h2>
-    <p class="section-desc" style="margin-top:12px">위젯 고르고, 이름 넣고, 복사해서 붙이면 끝</p>
-
-    <div class="steps" role="list">
-      <div class="step-card" role="listitem">
+    <div class="steps">
+      <article class="step">
         <div class="step-num">STEP 01</div>
         <div class="step-icon">🎨</div>
-        <div class="step-title">나다운 위젯을<br>갤러리에서 고르세요</div>
-        <p class="step-desc">
-          MBTI 뱃지, 현재 상태 카드, 기술 스택 배지, GitHub Stats까지 —
-          70가지 위젯 중에서 내 브랜드에 맞는 걸 골라보세요.
-        </p>
-        <div class="step-tags">
-          <span class="step-tag">70+ 템플릿</span>
-          <span class="step-tag">실시간 미리보기</span>
-        </div>
-      </div>
-      <div class="step-card" role="listitem">
+        <h3 data-i18n="how.s1t"></h3>
+        <p data-i18n="how.s1d"></p>
+      </article>
+      <article class="step">
         <div class="step-num">STEP 02</div>
         <div class="step-icon">⚡</div>
-        <div class="step-title">사용자명 하나만<br>넣으면 바뀌어요</div>
-        <p class="step-desc">
-          GitHub 아이디 입력하면 Stats가 자동으로 불러와져요.
-          색상, 스타일도 실시간으로 바로 바꿔볼 수 있어요.
-        </p>
-        <div class="step-tags">
-          <span class="step-tag">무코딩</span>
-          <span class="step-tag">자동 GitHub 연동</span>
-        </div>
-      </div>
-      <div class="step-card" role="listitem">
+        <h3 data-i18n="how.s2t"></h3>
+        <p data-i18n="how.s2d"></p>
+      </article>
+      <article class="step">
         <div class="step-num">STEP 03</div>
         <div class="step-icon">📋</div>
-        <div class="step-title">GitHub에도<br>Notion에도 붙이세요</div>
-        <p class="step-desc">
-          Markdown 한 줄이면 GitHub README에 즉시 삽입돼요.
-          Notion에는 /embed 블록으로 바로 붙일 수 있어요.
-        </p>
-        <div class="step-tags">
-          <span class="step-tag">Markdown 복사</span>
-          <span class="step-tag">Notion embed</span>
-          <span class="step-tag">HTML 지원</span>
+        <h3 data-i18n="how.s3t"></h3>
+        <p data-i18n="how.s3d"></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- PLATFORMS -->
+  <section class="section" aria-labelledby="plat-h2">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow" data-i18n="plat.label"></p>
+        <h2 class="rk-h2" id="plat-h2" data-i18n="plat.title"></h2>
+      </div>
+    </div>
+    <div class="plat-grid">
+      <article class="plat-card">
+        <div class="plat-title"><span>⬛</span><b data-i18n="plat.gh"></b></div>
+        <p data-i18n="plat.ghd"></p>
+        <div class="plat-code">[![alice — ReadMe.kit](https://readmekit.vercel.app/api/widget?theme=dark-candy&amp;accent=ed93b1&amp;name=Alice&amp;role=Frontend+Dev&amp;stats=Stars:2.8k,Repos:42,Active:98%&amp;b=tech:React;TypeScript&amp;order=avatar,name,stats,badge)](https://readmekit.vercel.app/)</div>
+      </article>
+      <article class="plat-card">
+        <div class="plat-title"><span>⬜</span><b data-i18n="plat.notion"></b></div>
+        <p data-i18n="plat.notiond"></p>
+        <div class="plat-code">/embed → https://readmekit.vercel.app/api/widget?theme=profile-dark-hero&amp;name=Alice&amp;role=Designer</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-wrap">
+    <section class="cta" aria-labelledby="cta-h2">
+      <p class="eyebrow" data-i18n="cta.label"></p>
+      <h2 id="cta-h2" data-i18n="cta.title"></h2>
+      <p data-i18n="cta.desc"></p>
+      <div class="cta-btns">
+        <a href="builder.html" class="rk-btn rk-btn-primary" data-i18n="hero.cta1">Start building — free →</a>
+        <a href="gallery.html" class="rk-btn rk-btn-ghost" data-i18n="hero.cta2">Browse 109 templates</a>
+      </div>
+      <p class="cta-note" data-i18n="cta.note"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo"><img src="assets/images/favicon.png" alt="" width="28" height="28"><span>ReadMe<span class="dot">.kit</span></span></a>
+        <p class="footer-tagline" data-i18n="footer.tagline"></p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4 data-i18n="footer.product"></h4>
+          <a href="gallery.html" data-i18n="nav.gallery"></a>
+          <a href="builder.html" data-i18n="nav.builder"></a>
+          <a href="about.html" data-i18n="footer.about"></a>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footer.legal"></h4>
+          <a href="privacy.html" data-i18n="footer.privacy"></a>
+          <a href="terms.html" data-i18n="footer.terms"></a>
         </div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ── PLATFORM ── -->
-<section class="platform-section" aria-labelledby="platform-heading">
-  <p class="section-label">Platforms</p>
-  <h2 class="section-title" id="platform-heading">어디든 붙어요</h2>
-  <p class="section-desc" style="margin-top:12px">하나 만들어서 두 곳에 모두 쓰세요</p>
-
-  <div class="platform-grid">
-    <div class="platform-card">
-      <div class="platform-icon github">⬛</div>
-      <div class="platform-name">GitHub README</div>
-      <p class="platform-desc">
-        깃허브 프로필 README에 Markdown 이미지 한 줄로 삽입.
-        GitHub Actions 없이도 Stats가 자동 업데이트돼요.
-        면접관이 처음 보는 그 화면, 달라집니다.
-      </p>
-      <div class="platform-code">![ReadMe.kit Stats](https://readme.kit/api/stats?user=yourname)</div>
-    </div>
-    <div class="platform-card">
-      <div class="platform-icon notion">◻️</div>
-      <div class="platform-name">Notion 바이오</div>
-      <p class="platform-desc">
-        노션 페이지에 /embed 명령어로 바로 붙여넣기.
-        Notion 포트폴리오를 클라이언트에게 공유할 때
-        시각적으로 신뢰감을 주는 프로필 카드를 달아보세요.
-      </p>
-      <div class="platform-code">/embed → https://readme.kit/widget/profile?user=yourname</div>
+    <div class="footer-bottom">
+      <span data-i18n="footer.rights"></span>
+      <span data-i18n="footer.ads"></span>
     </div>
   </div>
-</section>
-
-<!-- ── AD SLOT ── -->
-<div class="ad-slot">
-  <div class="ad-slot-inner">
-    <ins class="adsbygoogle" style="display:block"
-         data-ad-client="ca-pub-REPLACE"
-         data-ad-slot="REPLACE"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-  </div>
-</div>
-
-<!-- ── CTA ── -->
-<div class="cta-section" role="complementary" aria-label="시작하기">
-  <p class="section-label" style="justify-content:center">Start Branding</p>
-  <h2 class="cta-title">
-    지금 나만의<br>개발자 브랜드를 만들어보세요
-  </h2>
-  <p class="cta-desc">
-    채용 시장에서도, 오픈소스 커뮤니티에서도 —
-    퍼스널 브랜딩은 선택이 아니라 필수예요.
-    5분이면 완성됩니다.
-  </p>
-  <div class="cta-btns">
-    <a href="builder.html" class="btn-primary">브랜딩 시작하기 →</a>
-    <a href="gallery.html" class="btn-ghost">위젯 갤러리 보기</a>
-  </div>
-  <p class="cta-note">완전 무료 · 회원가입 없음 · GitHub + Notion 모두 지원</p>
-</div>
-
-<!-- ── FOOTER ── -->
-<footer class="footer">
-  <a href="index.html" class="footer-logo">ReadMe.kit</a>
-  <nav class="footer-links" aria-label="푸터 내비게이션">
-    <a href="gallery.html" class="footer-link">갤러리</a>
-    <a href="docs/showcase/reviews.html" class="footer-link">쇼케이스</a>
-    <a href="docs/showcase/notion-portfolio.html" class="footer-link">가이드</a>
-    <a href="about.html" class="footer-link">소개</a>
-    <a href="privacy.html" class="footer-link">개인정보처리방침</a>
-    <a href="terms.html" class="footer-link">이용약관</a>
-  </nav>
-  <span class="footer-copy">© 2025 ReadMe.kit</span>
 </footer>
 
-<script>
-  // ── 다크/라이트 모드 토글 ──
-  const html = document.documentElement;
-  const btn  = document.getElementById('themeToggle');
-
-  // 시스템 설정 감지
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
-  const saved = localStorage.getItem('rmk-theme');
-
-  function applyTheme(theme) {
-    html.setAttribute('data-theme', theme);
-    btn.textContent = theme === 'dark' ? '🌙' : '☀️';
-    localStorage.setItem('rmk-theme', theme);
-  }
-
-  // 초기 테마 적용 — 저장값 없으면 라이트 디폴트
-  applyTheme(saved || 'light');
-
-  btn.addEventListener('click', () => {
-    const current = html.getAttribute('data-theme');
-    applyTheme(current === 'dark' ? 'light' : 'dark');
-  });
-
-  // 시스템 테마 변경 감지
-  prefersDark.addEventListener('change', e => {
-    if (!localStorage.getItem('rmk-theme')) {
-      applyTheme(e.matches ? 'dark' : 'light');
-    }
-  });
-
-  // ── Stats bar 애니메이션 (intersection observer) ──
-  const fills = document.querySelectorAll('.stats-bar-fill, .mini-fill');
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.s
-        tyle.opacity = '1';
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.3 });
-
-  fills.forEach(fill => {
-    fill.style.opacity = '0';
-    fill.style.transition = 'opacity 0.6s ease, width 1s ease';
-    observer.observe(fill);
-    // Re-trigger animation
-    setTimeout(() => { fill.style.opacity = '1'; }, 100);
-  });
-</script>
-
+<script src="assets/data/templates.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/landing.js"></script>
 </body>
 </html>

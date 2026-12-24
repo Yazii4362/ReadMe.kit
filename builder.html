@@ -1,404 +1,130 @@
 <!DOCTYPE html>
-<html lang="ko">
-
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Widget Studio — GitHub Profile README Builder | ReadMe.kit</title>
+  <meta name="description" content="Build a custom GitHub profile README widget: pick a template, edit blocks, watch the live SVG preview and copy Markdown or HTML in one tap.">
   <meta name="robots" content="noindex, follow">
-  <meta name="naver-site-verification" content="d3cf9f8cacf2d3e321857160ba601cabeebcd3ba" />
-  <title>ReadMe.kit Builder — Widget Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#09090E">
+  <meta name="naver-site-verification" content="d3cf9f8cacf2d3e321857160ba601cabeebcd3ba">
+  <meta name="msvalidate.01" content="A2891CCBCAC29E2D299E1DC3D15D3A97">
+  <link rel="canonical" href="https://readmekit.vercel.app/builder.html">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="assets/css/token.css">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/common.css">
   <link rel="stylesheet" href="assets/css/builder.css">
-  <meta name="msvalidate.01" content="A2891CCBCAC29E2D299E1DC3D15D3A97" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3376087818534224" crossorigin="anonymous"></script>
 </head>
+<body class="builder-page">
 
-<body>
-
-  <!-- TOPBAR -->
-  <header class="topbar">
-    <button class="panel-toggle-btn" id="panel-toggle" aria-label="패널 열기">☰</button>
-    <a href="index.html" class="topbar-logo">
-      <img src="assets/images/readmekit.symbol.png" alt="ReadMe.kit" width="22" height="22" style="object-fit:contain;vertical-align:middle;margin-right:6px;">ReadMe.kit
-    </a>
-    <div class="topbar-sep"></div>
-    <span class="topbar-title">Widget Studio</span>
-    <div class="topbar-actions">
-      <button class="topbar-help" onclick="startTour()" title="사용 방법 보러가기"
-        style="background:none; border:none; cursor:pointer; color:var(--text-hint); font-size:18px; display:flex; align-items:center; justify-content:center; margin-right:8px;">
-        <img src="https://api.iconify.design/fluent/question-circle-20-filled.svg" width="20" height="20" alt="도움말" style="opacity:0.5;">
-      </button>
-      <a href="gallery.html" class="topbar-back">← 갤러리</a>
+<header class="topbar">
+  <a href="index.html" class="topbar-logo" aria-label="ReadMe.kit home">
+    <img src="assets/images/favicon.png" alt="" width="26" height="26">
+    <span>ReadMe<span style="color:var(--lime)">.kit</span></span>
+  </a>
+  <span class="topbar-sep"></span>
+  <span class="topbar-title" data-i18n="b.title">Widget Studio</span>
+  <div class="topbar-actions">
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang-btn="en">EN</button>
+      <button type="button" data-lang-btn="zh">中文</button>
+      <button type="button" data-lang-btn="ko">한국어</button>
     </div>
-  </header>
+    <a href="gallery.html" class="topbar-back" data-i18n="b.back">← Gallery</a>
+  </div>
+</header>
 
-  <div class="panel-overlay" id="panel-overlay"></div>
+<div class="builder-body">
 
-  <div class="builder-body">
+  <!-- LEFT: editor -->
+  <aside class="panel-left" id="panel-left" aria-label="Widget editor">
+    <div class="mlt-tabs" role="tablist">
+      <button type="button" class="mlt-tab on" data-tab="templates" role="tab" data-i18n="b.tab.templates">Templates</button>
+      <button type="button" class="mlt-tab" data-tab="style" role="tab" data-i18n="b.tab.style">Style</button>
+      <button type="button" class="mlt-tab" data-tab="blocks" role="tab" data-i18n="b.tab.blocks">Content</button>
+    </div>
 
-    <!-- ══ LEFT: 블록 조합 패널 ══ -->
-    <aside class="panel-left" id="panel-left">
+    <section class="bsec active" data-panel="templates">
+      <div class="section-label" data-i18n="b.preset">Templates</div>
+      <div class="preset-filters" id="preset-filters"></div>
+      <div class="preset-grid" id="preset-grid"></div>
+    </section>
 
-      <!-- ① 프리셋 테마 -->
-      <div class="section-label">프리셋 테마</div>
-      <div class="preset-filter-row">
-        <button class="preset-filter on" data-f="all" onclick="switchPresetFilter(this,'all')">전체</button>
-        <button class="preset-filter" data-f="stats" onclick="switchPresetFilter(this,'stats')">Stats</button>
-        <button class="preset-filter" data-f="tech" onclick="switchPresetFilter(this,'tech')">Tech</button>
-        <button class="preset-filter" data-f="profile" onclick="switchPresetFilter(this,'profile')">Profile</button>
-        <button class="preset-filter" data-f="links" onclick="switchPresetFilter(this,'links')">Links</button>
-        <button class="preset-filter" data-f="creative" onclick="switchPresetFilter(this,'creative')">Creative</button>
-        <button class="preset-filter" data-f="identity" onclick="switchPresetFilter(this,'identity')">Identity 🪪</button>
-      </div>
-      <div class="preset-grid" id="preset-grid">
-        <!-- JS가 렌더 -->
-      </div>
-
+    <section class="bsec" data-panel="style">
+      <div class="section-label" data-i18n="b.style">Card style</div>
+      <div class="style-grid" id="style-grid"></div>
+      <div class="grad-row" id="grad-row"></div>
+      <div class="section-label" data-i18n="b.accent">Accent colour</div>
+      <div class="color-row" id="accent-row"></div>
+      <label class="credit-toggle"><input type="checkbox" id="credit-toggle" checked><span data-i18n="b.credit">Show “ReadMe.kit” credit in widget</span></label>
+      <p class="hint" data-i18n="b.creditHint"></p>
+      <button type="button" class="btn-reset" id="reset-btn" data-i18n="b.reset">Reset</button>
       <div class="divider"></div>
-
-      <!-- ② 카드 스타일 -->
-      <div class="section-label">카드 스타일</div>
-      <div class="style-grid">
-        <button class="style-btn on" data-style="glass" onclick="setStyle(this,'glass')">🪟 Glass</button>
-        <button class="style-btn" data-style="dark" onclick="setStyle(this,'dark')">🌑 Dark</button>
-        <button class="style-btn" data-style="neu" onclick="setStyle(this,'neu')">🫧 Soft</button>
-        <button class="style-btn" data-style="border" onclick="setStyle(this,'border')">⬜ Border</button>
-        <button class="style-btn" data-style="gradient" onclick="toggleGradientPicker(this)">🌈 Gradient ▾</button>
-        <button class="style-btn" data-style="minimal" onclick="setStyle(this,'minimal')">◻️ Minimal</button>
+      <div class="ad-slot-left" aria-hidden="true">
+        <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3376087818534224" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
       </div>
-      <!-- 그라디언트 선택 드롭다운 -->
-      <div class="gradient-picker" id="gradient-picker">
-        <button class="grad-opt" data-grad="sunset" onclick="setGradient(this,'sunset')">🌅 Sunset</button>
-        <button class="grad-opt" data-grad="ocean" onclick="setGradient(this,'ocean')">🌊 Ocean</button>
-        <button class="grad-opt" data-grad="forest" onclick="setGradient(this,'forest')">🌿 Forest</button>
-        <button class="grad-opt" data-grad="candy" onclick="setGradient(this,'candy')">🍬 Candy</button>
-        <button class="grad-opt" data-grad="midnight" onclick="setGradient(this,'midnight')">🌃 Midnight</button>
-        <button class="grad-opt" data-grad="aurora" onclick="setGradient(this,'aurora')">🌌 Aurora</button>
-      </div>
+    </section>
 
-      <!-- ③ 액센트 색상 -->
-      <div class="section-label">액센트 색상</div>
-      <div class="color-row">
-        <button class="sw on" style="background:#4285F4" title="#4285F4" onclick="setAccent(this,'#4285F4')"></button>
-        <button class="sw" style="background:#EA4335" title="#EA4335" onclick="setAccent(this,'#EA4335')"></button>
-        <button class="sw" style="background:#FBBC05" title="#FBBC05" onclick="setAccent(this,'#FBBC05')"></button>
-        <button class="sw" style="background:#34A853" title="#34A853" onclick="setAccent(this,'#34A853')"></button>
-        <button class="sw" style="background:#ED93B1" title="#ED93B1" onclick="setAccent(this,'#ED93B1')"></button>
-        <button class="sw" style="background:#9B8FE8" title="#9B8FE8" onclick="setAccent(this,'#9B8FE8')"></button>
-        <button class="sw" style="background:#7EC8E3" title="#7EC8E3" onclick="setAccent(this,'#7EC8E3')"></button>
-        <button class="sw" style="background:#08080F" title="#08080F" onclick="setAccent(this,'#08080F')"></button>
-      </div>
-
+    <section class="bsec" data-panel="blocks">
+      <div class="section-label" data-i18n="b.addBlock">Add block</div>
+      <div class="block-tabs" id="block-tabs"></div>
+      <div class="block-add-grid" id="block-add-grid"></div>
       <div class="divider"></div>
-
-      <!-- ④ 블록 추가 -->
-      <div class="section-label">블록 추가</div>
-      <div class="block-tab-row">
-        <button class="block-tab-btn on" onclick="switchBlockTab(this,'core')">기본</button>
-        <button class="block-tab-btn" onclick="switchBlockTab(this,'stats')">데이터</button>
-        <button class="block-tab-btn" onclick="switchBlockTab(this,'badge')">배지</button>
-        <button class="block-tab-btn" onclick="switchBlockTab(this,'extended')">확장</button>
-        <button class="block-tab-btn" onclick="switchBlockTab(this,'links')">Links</button>
-      </div>
-      <div class="block-add-grid" id="block-add-grid">
-        <!-- JS가 렌더 (renderBlockAddGrid) -->
-      </div>
-
-      <div class="divider"></div>
-
-      <!-- ⑤ 활성 블록 목록 -->
-      <div class="section-label">
-        활성 블록
-        <span style="font-size:9px;color:var(--text-hint);font-weight:400;margin-left:4px;">드래그로 순서 변경</span>
-      </div>
+      <div class="section-label"><span data-i18n="b.activeBlocks">Blocks</span><span class="label-hint" data-i18n="b.activeHint"></span></div>
       <div id="block-list"></div>
-
-      <div class="panel-left-spacer"></div>
-
-      <!-- AD-B1: 빌더 사이드바 하단 (카카오 애드핏 300×250) -->
-      <div class="ad-slot-left" id="ad-b1">
-        <ins class="kakao_ad_area" style="display:none;" data-ad-unit="DAN-REPLACE_WITH_YOUR_UNIT_ID"
-          data-ad-width="300" data-ad-height="250"></ins>
-        <script type="text/javascript" src="//t1.daumcdn.net/kas/static/ba.min.js" async></script>
+      <div class="panel-footer">
+        <span>© 2026 ReadMe.kit</span><span>·</span><a href="privacy.html" data-i18n="footer.privacy"></a><span>·</span><a href="terms.html" data-i18n="footer.terms"></a>
       </div>
+    </section>
+  </aside>
 
-      <div class="panel-left-footer">
-        © 2025 ReadMe.kit · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a>
+  <!-- RIGHT: preview + code -->
+  <main class="panel-right">
+    <div class="preview-col" id="preview-col">
+      <div class="preview-head">
+        <span class="preview-title"><span class="live-dot"></span><span data-i18n="b.preview">Live preview</span></span>
+        <span class="preview-tpl" id="preview-tpl"></span>
+        <button type="button" class="preview-toggle" id="preview-toggle" aria-label="Collapse preview" aria-expanded="true">▾</button>
       </div>
-
-    </aside>
-
-    <!-- ══ RIGHT: 프리뷰 + 코드 ══ -->
-    <div class="panel-right">
-
-      <div class="preview-area" id="preview-area">
-        <div class="preview-bg-dots"></div>
-        <div class="widget-card" id="widget-card">
-          <!-- widget-engine.js가 렌더 -->
-        </div>
+      <div class="preview-stage" id="preview-stage">
+        <img id="widget-preview" alt="Live widget preview" width="480" height="300">
+        <div class="preview-loading" id="preview-loading" data-i18n="b.previewRendering">Rendering…</div>
       </div>
-
-      <div class="code-strip">
-        <div class="code-tabs-row">
-          <button class="ctab on" onclick="selCtab(this,'md')" data-fmt="md">Markdown</button>
-          <button class="ctab" onclick="selCtab(this,'html')" data-fmt="html">HTML</button>
-        </div>
-        <div class="code-body">
-          <pre id="code-pre" class="code-pre"></pre>
-          <button class="copy-btn" id="copy-btn" onclick="doCopy()">Copy</button>
-        </div>
-        <div class="ad-slide" id="ad-b2">
-          <!-- AD-B2: Copy 후 슬라이드인 (Google AdSense 728×90) -->
-          <div class="ad-slide-inner">
-            <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-REPLACE_WITH_YOUR_PUB_ID"
-              data-ad-slot="REPLACE_WITH_SLOT_ID" data-ad-format="auto" data-full-width-responsive="true"></ins>
-            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-          </div>
-        </div>
-      </div>
-
     </div>
-  </div>
 
-  <!-- ══ Guided Tour UI ══ -->
-  <div class="gg-tooltip-dim" id="tour-dim" onclick="closeTour()"></div>
-  <div class="gg-tooltip" id="tour-tooltip">
-    <div id="tour-text"></div>
-    <div class="gg-tooltip-actions">
-      <button class="gg-tooltip-btn" onclick="closeTour()">건너뛰기</button>
-      <button class="gg-tooltip-btn primary" id="tour-next" onclick="nextTour()">다음</button>
-    </div>
-  </div>
-
-  <!-- 플로팅 커피 버튼 -->
-  <button class="coffee-fab" onclick="openCoffeeModal()" aria-label="개발자와 커피챗하기">
-    <img src="assets/images/coffeeicon.webp" alt="커피" width="30" height="30" style="object-fit:contain;">
-  </button>
-
-  <!-- 커피챗 모달 -->
-  <div class="gg-modal-overlay" id="coffee-modal-overlay" onclick="closeCoffeeModal(event)">
-    <div class="gg-modal" role="dialog" aria-modal="true" aria-labelledby="coffee-modal-title">
-      <button class="gg-modal-close" onclick="closeCoffeeModal()" aria-label="닫기">✕</button>
-      <img src="assets/images/coffeeicon.webp" alt="커피" class="coffee-modal-img">
-      <div class="coffee-modal-title" id="coffee-modal-title">개발자와 이야기해요 ☕</div>
-      <p class="coffee-modal-desc">
-        ReadMe.kit를 만든 개발자와 직접 대화할 수 있어요.<br>
-        피드백, 협업 제안, 아이디어 모두 환영합니다.
-      </p>
-      <div class="coffee-modal-btns">
-        <a href="https://open.kakao.com/me/4362" class="coffee-btn-chat" target="_blank" rel="noopener">💬 커피챗 신청하기</a>
-        <a href="#" class="coffee-btn-buy" target="_blank" rel="noopener">☕ 커피 한 잔 사주기</a>
+    <section class="code-panel" id="code-panel" aria-label="Embed code">
+      <div class="code-head">
+        <div class="ctabs" role="tablist">
+          <button type="button" class="ctab on" data-fmt="md" role="tab">Markdown</button>
+          <button type="button" class="ctab" data-fmt="html" role="tab">HTML</button>
+        </div>
+        <button type="button" class="copy-inline" id="copy-inline" data-i18n="common.copy">Copy</button>
+        <button type="button" class="sheet-close" id="sheet-close" aria-label="Close">✕</button>
       </div>
-      <p class="coffee-modal-note">링크는 추후 업데이트 예정이에요 🙏</p>
-    </div>
-  </div>
-
-  <!-- 위젯 완성 축하 모달 -->
-  <div class="gg-modal-overlay" id="congrats-modal-overlay" onclick="closeCongratsModal(event)">
-    <div class="gg-modal" role="dialog" aria-modal="true" aria-labelledby="congrats-modal-title">
-      <div class="confetti-wrap" id="confetti-wrap"></div>
-      <button class="gg-modal-close" onclick="closeCongratsModal()" aria-label="닫기">✕</button>
-      <span class="congrats-emoji-wrap" id="congrats-emoji">🎉</span>
-      <div class="congrats-title" id="congrats-modal-title">위젯 완성!</div>
-      <p class="congrats-sub">
-        코드가 복사됐어요.<br>이제 GitHub README를 예쁘게 꾸며볼 시간이에요 ✨
-      </p>
-      <div class="congrats-tips">
-        <div class="congrats-tips-title">이렇게 꾸며보세요</div>
-        <div class="congrats-tip-item">
-          <span class="congrats-tip-icon">📌</span>
-          <span>README.md 상단에 배너 위젯을 먼저 배치하면 첫인상이 달라져요</span>
-        </div>
-        <div class="congrats-tip-item">
-          <span class="congrats-tip-icon">🎨</span>
-          <span>Stats + Tech Stack + Profile 세 가지를 조합하면 완성도가 높아져요</span>
-        </div>
-        <div class="congrats-tip-item">
-          <span class="congrats-tip-icon">🌙</span>
-          <span>다크 테마 위젯은 GitHub 다크모드 사용자에게 특히 잘 어울려요</span>
+      <pre id="code-pre" class="code-pre"></pre>
+      <div class="ad-slide" id="ad-b2">
+        <div class="ad-slide-inner">
+          <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-3376087818534224" data-ad-format="auto" data-full-width-responsive="true"></ins>
         </div>
       </div>
-      <a href="gallery.html" class="congrats-btn-primary">더 많은 위젯 구경하기 →</a>
-      <button class="congrats-btn-ghost" onclick="closeCongratsModal()">닫기</button>
-    </div>
-  </div>
+    </section>
+  </main>
+</div>
 
-  <script>
-    function openCoffeeModal() {
-      document.getElementById('coffee-modal-overlay').classList.add('open');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeCoffeeModal(e) {
-      if (e && e.target !== document.getElementById('coffee-modal-overlay')) return;
-      document.getElementById('coffee-modal-overlay').classList.remove('open');
-      document.body.style.overflow = '';
-    }
-    
-    function openCongratsModal() {
-      const overlay = document.getElementById('congrats-modal-overlay');
-      if(overlay) overlay.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      spawnConfetti();
-    }
-    function closeCongratsModal(e) {
-      if (e && e.target !== document.getElementById('congrats-modal-overlay')) return;
-      document.getElementById('congrats-modal-overlay').classList.remove('open');
-      document.body.style.overflow = '';
-    }
+<div class="sheet-dim" id="sheet-dim"></div>
 
-    function spawnConfetti() {
-      const wrap = document.getElementById('confetti-wrap');
-      if(!wrap) return;
-      wrap.innerHTML = '';
-      const colors = ['#ED93B1', '#9B8FE8', '#7EC8E3', '#FBBC05', '#34A853', '#EA4335'];
-      for (let i = 0; i < 22; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'confetti-dot';
-        dot.style.cssText = `
-          left: ${10 + Math.random() * 80}%;
-          top: ${-8 - Math.random() * 12}px;
-          background: ${colors[Math.floor(Math.random() * colors.length)]};
-          animation-delay: ${Math.random() * 0.5}s;
-          animation-duration: ${0.9 + Math.random() * 0.6}s;
-          width: ${5 + Math.random() * 5}px;
-          height: ${5 + Math.random() * 5}px;
-          border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
-        `;
-        wrap.appendChild(dot);
-      }
-    }
+<div class="mobile-cta" id="mobile-cta">
+  <button type="button" class="mcta-code" id="mcta-code" data-i18n="b.showCode">Code</button>
+  <button type="button" class="mcta-copy" id="mcta-copy"><span id="mcta-copy-label">Copy Markdown</span></button>
+</div>
 
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { 
-        closeCoffeeModal(); 
-        closeCongratsModal();
-        document.body.style.overflow = ''; 
-      }
-    });
-  </script>
-
-  <script src="assets/data/templates.js"></script>
-  <script src="assets/js/widget-engine.js"></script>
-  <script>
-    // Guided Tour Logic
-    const tourSteps = [
-      {
-        target: '#preset-grid',
-        content: '마음에 드는 템플릿을 선택해 보세요. 한 번의 클릭으로 전체 분위기가 달라져요.',
-        dir: 'left',
-        pos: 'right'
-      },
-      {
-        target: '.block-add-grid',
-        content: '부족한 정보는 여기서 채워 보세요. 드래그로 순서도 내 마음대로 바꿀 수 있어요.',
-        dir: 'left',
-        pos: 'right'
-      },
-      {
-        target: '#preview-area',
-        content: '지금 바로 확인해 보세요. 수정하는 즉시 실시간으로 반영돼요.',
-        dir: 'right',
-        pos: 'left'
-      },
-      {
-        target: '#copy-btn',
-        content: '다 완성했다면 코드를 복사해 보세요. 깃허브 프로필에 붙여넣기만 하면 끝이에요.',
-        dir: 'bottom',
-        pos: 'top'
-      }
-    ];
-
-    let currentStep = 0;
-
-    function startTour() {
-      currentStep = 0;
-      document.getElementById('tour-dim').classList.add('visible');
-      showStep(0);
-    }
-
-    function showStep(idx) {
-      const step = tourSteps[idx];
-      const target = document.querySelector(step.target);
-      const tooltip = document.getElementById('tour-tooltip');
-      const text = document.getElementById('tour-text');
-      const btnNext = document.getElementById('tour-next');
-
-      if (!target) return nextTour(); // Skip if target not found
-
-      text.innerText = step.content;
-      btnNext.innerText = idx === tourSteps.length - 1 ? '시작하기' : '다음';
-
-      // Highlight target
-      document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
-      target.classList.add('tour-highlight');
-
-      tooltip.classList.add('visible');
-      tooltip.setAttribute('data-dir', step.dir);
-
-      const rect = target.getBoundingClientRect();
-      const tooltipRect = tooltip.getBoundingClientRect();
-      let top, left;
-
-      if (step.pos === 'right') {
-        left = rect.right + 20;
-        top = rect.top + rect.height / 2 - tooltip.offsetHeight / 2;
-      } else if (step.pos === 'left') {
-        left = rect.left - tooltip.offsetWidth - 20;
-        top = rect.top + rect.height / 2 - tooltip.offsetHeight / 2;
-      } else if (step.pos === 'top') {
-        left = rect.left + rect.width / 2 - tooltip.offsetWidth / 2;
-        top = rect.top - tooltip.offsetHeight - 20;
-      } else if (step.pos === 'bottom') {
-        left = rect.left + rect.width / 2 - tooltip.offsetWidth / 2;
-        top = rect.bottom + 20;
-      }
-
-      // Window boundary check
-      if (left < 10) left = 10;
-      if (left + tooltip.offsetWidth > window.innerWidth - 10) left = window.innerWidth - tooltip.offsetWidth - 10;
-      if (top < 10) top = 10;
-      if (top + tooltip.offsetHeight > window.innerHeight - 10) top = window.innerHeight - tooltip.offsetHeight - 10;
-
-      tooltip.style.top = top + 'px';
-      tooltip.style.left = left + 'px';
-    }
-
-    function nextTour() {
-      currentStep++;
-      if (currentStep < tourSteps.length) {
-        showStep(currentStep);
-      } else {
-        closeTour();
-      }
-    }
-
-    function closeTour() {
-      document.getElementById('tour-dim').classList.remove('visible');
-      document.getElementById('tour-tooltip').classList.remove('visible');
-      document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
-    }
-
-    // 모바일 드로어
-    (function () {
-      const btn = document.getElementById('panel-toggle');
-      const panel = document.getElementById('panel-left');
-      const overlay = document.getElementById('panel-overlay');
-      if (!btn || !panel || !overlay) return;
-      btn.addEventListener('click', () => {
-        const open = panel.classList.toggle('open');
-        overlay.classList.toggle('visible', open);
-        btn.textContent = open ? '✕' : '☰';
-      });
-      overlay.addEventListener('click', () => {
-        panel.classList.remove('open');
-        overlay.classList.remove('visible');
-        btn.textContent = '☰';
-      });
-    })();
-  </script>
+<script src="assets/data/templates.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/widget-engine.js"></script>
 </body>
-
 </html>

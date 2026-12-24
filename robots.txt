@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /api/widget
+
+User-agent: Mediapartners-Google
+Allow: /
+
+Sitemap: https://readmekit.vercel.app/sitemap.xml

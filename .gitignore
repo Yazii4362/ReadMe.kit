@@ -21,3 +21,6 @@ test*.html
 # Build outputs (if any)
 dist/
 build/
+
+# Vercel local link
+.vercel

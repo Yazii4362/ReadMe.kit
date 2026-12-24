@@ -1,1480 +1,708 @@
-/* ═══════════════════════════════════════════════════════
-   GitGloss — widget-engine.js  v3.0
-   블록 조합 빌더 엔진
-   ═══════════════════════════════════════════════════════ */
-'use strict';
+/* ═══════════════════════════════════════════════════════════════════
+   ReadMe.kit — widget-engine.js  (Widget Studio)
+   The live preview IS the /api/widget SVG, so what you see is exactly
+   what lands in the README. All 109 templates, every block, editable.
+   ═══════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
 
-/* ── 전역 상태 ───────────────────────────────────────── */
-const WE = {
-  style:  'glass',      // glass | dark | neu | border | gradient | minimal
-  accent: '#4285F4',
-  preset: null,         // 현재 적용된 프리셋 id
+  const RK = () => window.RKI18N || { t: (k) => k, tplTitle: (t) => (t && t.title) || '', tplDesc: (t) => (t && t.desc) || '' };
+  const tr = (k) => RK().t(k);
 
-  /* 블록 배열 — 순서가 곧 렌더 순서 */
-  blocks: [
-    { id: 'b1', type: 'avatar',  data: { emoji: 'fluent:person' } },
-    { id: 'b2', type: 'name',    data: { username: '', name: 'The Octocat', role: 'Full-stack Developer', handle: '@octocat' } },
-    { id: 'b3', type: 'stats',   data: { items: [{ label:'Stars', val:'2.8k' }, { label:'Repos', val:'142' }, { label:'Active', val:'98%' }] } },
-    { id: 'b4', type: 'badge',   data: { type:'tech', techs: ['React', 'TypeScript', 'Node.js'] } },
-  ],
+  const API_BASE = '/api/widget';
+  const apiOrigin = () => { try { return window.location.origin; } catch (e) { return ''; } };
+  const STYLES = ['glass', 'dark', 'neu', 'border', 'gradient', 'minimal'];
+  const GRADS = {
+    sunset: ['#ff6b6b', '#ff8e53', '#ffe66d'],
+    ocean: ['#2193b0', '#4ab8d4', '#6dd5ed'],
+    forest: ['#134e5e', '#2d7a5a', '#71b280'],
+    candy: ['#ed93b1', '#c490cc', '#9b8fe8'],
+    midnight: ['#0f0c29', '#24243e', '#302b63'],
+    aurora: ['#00c9ff', '#4de8b0', '#92fe9d'],
+  };
+  const ACCENTS = ['#A78BFA', '#D4F53C', '#4285F4', '#ED93B1', '#7EC8E3', '#34A853', '#FF8C00', '#F4F4F8'];
+  const EMOJIS = ['🧑‍💻', '👩‍💻', '👨‍💻', '🚀', '🔥', '⚡', '⭐', '❤️', '✨', '🎨', '🎧', '🎯', '💼', '📚', '🌙', '🦉', '☕', '🐱', '🐛', '🌊', '🧠', '💡', '🎮', '📷', '🌐', '🔗', '🛠️', '🧪', '📈', '🏆', '🌈', '🍀'];
 
-  _uid: 10,
-};
+  /* styles used for instant swatch backgrounds before preview SVGs are loaded */
+  const THEME_SWATCH = {
+    'cotton-candy': 'linear-gradient(135deg,#fff0f7,#f4c0d1,#ead9ff)', 'lavender-sky': 'linear-gradient(135deg,#8f7ff0,#5aa9d8)',
+    'cream-glass': 'linear-gradient(135deg,#fff8eb,#f5dfa0)', 'aqua-veil': 'linear-gradient(135deg,#0e3c4a,#082832)',
+    'dark-candy': 'linear-gradient(135deg,#1c1038,#0d0714)', 'plum-night': 'linear-gradient(135deg,#33204c,#1b1030)',
+    'dusk-purple': 'linear-gradient(135deg,#ff8c42,#c84b9e,#5c3f9f)', 'neu-candy': '#f5e6ee', 'neu-rose': '#fff0f5',
+    'candy-burst': '#ffffff', 'glass-neon': '#0d0714', 'aurora': 'linear-gradient(135deg,#0aa7d6,#27c79d,#5fd27a)',
+    'mono-border': '#ffffff', 'dev-card': 'linear-gradient(135deg,#171230,#08080f)', 'designer': 'linear-gradient(135deg,#ffb3c6,#fecfef,#c2e9fb)',
+    'engineer': '#0a0f0f', 'tech-light': '#f8faff', 'tech-dark': 'linear-gradient(135deg,#12202e,#0f1923)', 'tech-soft': 'linear-gradient(135deg,#eef2ff,#f0fff4)',
+    'stats-lite': '#ffffff', 'dark-lite': '#0e0e16', 'badge-minimal': '#ffffff', 'badge-glass': 'linear-gradient(135deg,#eef2ff,#e6e9ff)',
+    'badge-soft': 'linear-gradient(135deg,#fff5f9,#f0eeff)', 'badge-pastel': 'linear-gradient(135deg,#ffd6e7,#d5ccff,#bde8f8)',
+    'badge-dark-pro': '#1a1a2e', 'badge-stack-heavy': '#ffffff', 'badge-clean': '#ffffff', 'badge-cloud': 'linear-gradient(135deg,#e8f4fd,#f0e8ff)',
+    'badge-frontend': 'linear-gradient(135deg,#f0f4ff,#fff5f9)', 'badge-backend': 'linear-gradient(135deg,#f0fff4,#f5f5f5)', 'creator': '#ffffff',
+    'profile-minimal': '#ffffff', 'profile-dark-hero': 'linear-gradient(135deg,#1c1038,#0d0714)', 'profile-soft': 'linear-gradient(135deg,#fff5f9,#f0eeff)',
+    'profile-character': 'linear-gradient(135deg,#fff0f9,#f0f0ff)', 'profile-obsidian': '#000000', 'profile-glass-grid': 'linear-gradient(135deg,#f4f8ff,#e8f0ff)',
+    'profile-interactive': 'linear-gradient(135deg,#ffffff,#f6f1ff)', 'profile-portfolio': '#ffffff', 'profile-simple-dark': '#16161e',
+    'mbti-status': 'linear-gradient(135deg,#f8f0ff,#eef4ff)', 'links-pill-row': 'linear-gradient(135deg,#f0f4ff,#fff0f7)',
+    'links-glass-card': 'linear-gradient(135deg,#fff0f7,#f4c0d1)', 'links-dark-row': 'linear-gradient(135deg,#1a1a2e,#0d0d1a)',
+    'links-icon-grid': 'linear-gradient(135deg,#f0eeff,#fff0f9)', 'links-minimal-list': '#ffffff', 'links-gradient-btns': 'linear-gradient(135deg,#fff,#f8f0ff)',
+    'links-bordered': '#f8faff', 'links-social-pack': 'linear-gradient(135deg,#fff,#eef8ff)', 'links-contact-card': 'linear-gradient(135deg,#eaf3de,#e8f4fd)',
+    'links-dev-hub': '#f9f9f9', 'banner-divider-hits': 'linear-gradient(135deg,#eef3ff,#e4ecff)', 'banner-typing': '#0d1117',
+    'banner-github-trophy': 'linear-gradient(135deg,#fff9e6,#fff0b8)', 'premium-hit': 'linear-gradient(135deg,#f0f4ff,#e6eeff)',
+    'coffee-meter': 'linear-gradient(135deg,#fdf9f6,#f3e6da)', 'banner-wave-pink': 'linear-gradient(135deg,#ff6b9d,#c44569)',
+    'banner-wave-blue': 'linear-gradient(135deg,#4c8dff,#2f6bd8)', 'banner-slice-gradient': 'linear-gradient(135deg,#9b8fe8,#4285f4,#ed93b1)',
+    'banner-egg': 'linear-gradient(135deg,#ed93b1,#9b8fe8)', 'banner-cylinder': 'linear-gradient(135deg,#00b4cc,#7ec8e3)', 'banner-shark': 'linear-gradient(135deg,#4a4a4a,#0a0a0a)',
+  };
+  const swatchFor = (tpl) => THEME_SWATCH[tpl.theme] || `linear-gradient(135deg,${hexA(tpl.accentColor || '#a78bfa', 0.45)}, ${hexA(tpl.accentColor || '#a78bfa', 0.14)})`;
 
-/* ── 이모지 & 아이콘 데이터 ────────────────────────────── */
-const AVATAR_DATA = {
-  // Fluent System Icons (Microsoft Design)
-  fluentIcons: [
-    { name: 'person', label: 'Person' },
-    { name: 'rocket', label: 'Rocket' },
-    { name: 'fire', label: 'Fire' },
-    { name: 'flash', label: 'Flash' },
-    { name: 'star', label: 'Star' },
-    { name: 'heart', label: 'Heart' },
-    { name: 'code', label: 'Code' },
-    { name: 'laptop', label: 'Laptop' },
-    { name: 'desktop', label: 'Desktop' },
-    { name: 'phone', label: 'Phone' },
-    { name: 'lightbulb', label: 'Lightbulb' },
-    { name: 'target-arrow', label: 'Target' },
-    { name: 'trophy', label: 'Trophy' },
-    { name: 'gift', label: 'Gift' },
-    { name: 'emoji', label: 'Emoji' },
-    { name: 'emoji-smile-slight', label: 'Smile' },
-    { name: 'emoji-laugh', label: 'Laugh' },
-    { name: 'sparkle', label: 'Sparkle' },
-    { name: 'brain-circuit', label: 'Brain' },
-    { name: 'book', label: 'Book' },
-    { name: 'bookmark', label: 'Bookmark' },
-    { name: 'briefcase', label: 'Briefcase' },
-    { name: 'calendar', label: 'Calendar' },
-    { name: 'camera', label: 'Camera' },
-    { name: 'chat', label: 'Chat' },
-    { name: 'checkmark-circle', label: 'Check' },
-    { name: 'cloud', label: 'Cloud' },
-    { name: 'color', label: 'Color' },
-    { name: 'compass-northwest', label: 'Compass' },
-    { name: 'database', label: 'Database' },
-    { name: 'document', label: 'Document' },
-    { name: 'folder', label: 'Folder' },
-    { name: 'games', label: 'Games' },
-    { name: 'globe', label: 'Globe' },
-    { name: 'home', label: 'Home' },
-    { name: 'image', label: 'Image' },
-    { name: 'link', label: 'Link' },
-    { name: 'location', label: 'Location' },
-    { name: 'mail', label: 'Mail' },
-    { name: 'megaphone', label: 'Megaphone' },
-    { name: 'music-note-2', label: 'Music' },
-    { name: 'paint-brush', label: 'Paint' },
-    { name: 'puzzle-piece', label: 'Puzzle' },
-    { name: 'shield', label: 'Shield' },
-    { name: 'sparkle', label: 'Sparkle' },
-    { name: 'settings', label: 'Settings' },
-    { name: 'video', label: 'Video' },
-    { name: 'wand', label: 'Wand' },
-    { name: 'weather-sunny', label: 'Sun' }
-  ]
-};
+  const BLOCK_ICON = { avatar: '😀', name: '🔤', bio: '💬', stats: '📊', badge: '🏷️', streak: '🔥', links: '🔗', divider: '➖', banner: '🎨', typing: '⌨️', hits: '👁️', trophy: '🏆', snake: '🐍', coffee: '☕' };
+  const BLOCK_CATS = {
+    core: ['avatar', 'name', 'bio', 'stats'],
+    badge: ['badge', 'streak'],
+    links: ['links', 'divider'],
+    extra: ['banner', 'typing', 'hits', 'trophy', 'snake', 'coffee'],
+  };
+  const BLOCK_LABEL_KEY = {
+    avatar: 'b.blk.avatar', name: 'b.blk.name', bio: 'b.blk.bio', stats: 'b.blk.stats', badge: 'b.blk.badge',
+    streak: 'b.blk.streak', links: 'b.blk.links', divider: 'b.blk.divider', banner: 'b.blk.banner',
+    typing: 'b.blk.typing', hits: 'b.blk.hits', trophy: 'b.blk.trophy', snake: 'b.blk.snake', coffee: 'b.blk.coffee',
+  };
+  const BADGE_TYPES = ['tech', 'mbti', 'status', 'role', 'vibe'];
+  const MBTI = { ENFP: '#00c9a7', ENFJ: '#00b4cc', INFP: '#3cb371', INFJ: '#2e8b57', ENTP: '#7b68ee', ENTJ: '#6a5acd', INTP: '#9370db', INTJ: '#483d8b', ESFP: '#ff8c00', ESTP: '#ff6347', ISFP: '#daa520', ISTP: '#cd853f', ESFJ: '#4285f4', ESTJ: '#1967d2', ISFJ: '#7ec8e3', ISTJ: '#5f9ea0' };
+  const LINK_TYPES = ['github', 'blog', 'portfolio', 'email', 'linkedin', 'twitter', 'instagram', 'youtube', 'discord', 'notion', 'kakao', 'npm', 'twitch', 'website'];
+  const LINK_LABEL = { github: 'GitHub', blog: 'Blog', portfolio: 'Portfolio', email: 'Email', linkedin: 'LinkedIn', twitter: 'X / Twitter', instagram: 'Instagram', youtube: 'YouTube', discord: 'Discord', notion: 'Notion', kakao: 'KakaoTalk', npm: 'npm', twitch: 'Twitch', website: 'Website' };
+  const STATUS_PRESETS = [['🟢', 'Coding', '#34a853'], ['🎧', 'Deep Focus', '#7b68ee'], ['☕', 'Coffee Break', '#8b5a2b'], ['🌙', 'Night Shift', '#2d1f42'], ['🐛', 'Debugging', '#ea4335'], ['🚀', 'Shipping', '#ff8c00'], ['📝', 'Code Review', '#4285f4'], ['💤', 'AFK', '#64748b']];
+  const ROLE_PRESETS = [['🌐', 'Frontend Dev', '#4285f4'], ['⚙️', 'Backend Dev', '#34a853'], ['💫', 'Full Stack Dev', '#7b68ee'], ['🎨', 'UX Designer', '#ed93b1'], ['🔧', 'DevOps Eng.', '#ff8c00'], ['🤖', 'ML Engineer', '#ea4335'], ['📱', 'Mobile Dev', '#00b4cc'], ['🛡️', 'Security Eng.', '#2d1f42']];
+  const VIBE_PRESETS = [['🦉', 'Night Owl', '#1a1a2e'], ['🏡', 'Remote Worker', '#00c9a7'], ['❤️', 'Open Source', '#ff8c00'], ['☕', 'Coffee Addict', '#8b5a2b'], ['🌑', 'Dark Mode Only', '#000000'], ['⌨️', 'Keyboard Warrior', '#64748b'], ['🌿', 'Git Addict', '#f05032']];
 
-/* ── Identity 카테고리 데이터 ────────────────────────────── */
-const IDENTITY_MBTI_COLORS = {
-  ENFP:'#00C9A7', ENFJ:'#00B4CC', INFP:'#3CB371', INFJ:'#2E8B57',
-  ENTP:'#7B68EE', ENTJ:'#6A5ACD', INTP:'#9370DB', INTJ:'#483D8B',
-  ESFP:'#FF8C00', ESTP:'#FF6347', ISFP:'#DAA520', ISTP:'#CD853F',
-  ESFJ:'#4285F4', ESTJ:'#1967D2', ISFJ:'#7EC8E3', ISTJ:'#5F9EA0',
-};
+  const DEFAULT_BLOCKS = () => ([
+    { type: 'avatar', data: { emoji: '🚀' } },
+    { type: 'name', data: { name: 'Your Name', role: 'Developer', handle: '@yourhandle' } },
+    { type: 'stats', data: { items: [{ label: 'Stars', val: '2.8k' }, { label: 'Repos', val: '142' }, { label: 'Active', val: '98%' }] } },
+    { type: 'badge', data: { type: 'tech', techs: ['React', 'TypeScript', 'Node.js'] } },
+  ]);
 
-const IDENTITY_STATUS_PRESETS = [
-  { emoji:'🟢', label:'Coding',       color:'#34A853' },
-  { emoji:'🎧', label:'Deep Focus',   color:'#7B68EE' },
-  { emoji:'☕', label:'Coffee Break', color:'#8B5A2B' },
-  { emoji:'🌙', label:'Night Shift',  color:'#2D1F42' },
-  { emoji:'🐛', label:'Debugging',    color:'#EA4335' },
-  { emoji:'🚀', label:'Shipping',     color:'#FF8C00' },
-  { emoji:'📝', label:'Code Review',  color:'#4285F4' },
-  { emoji:'💤', label:'AFK',          color:'#64748B' },
-  { emoji:'🔥', label:'In the Zone',  color:'#FF4500' },
-  { emoji:'🎯', label:'Sprint Day',   color:'#20C997' },
-];
+  const WE = {
+    templateId: null, theme: null, style: 'glass', accent: '#A78BFA', grad: 'candy',
+    useTheme: true, credit: true, blocks: [], _uid: 1000,
+    presetFilter: 'all', blockTab: 'core', mobileTab: 'templates', fmt: 'md',
+  };
 
-const IDENTITY_ROLE_PRESETS = [
-  { icon:'🌐', label:'Frontend Dev',   color:'#4285F4' },
-  { icon:'⚙️', label:'Backend Dev',    color:'#34A853' },
-  { icon:'💫', label:'Full Stack Dev', color:'#7B68EE' },
-  { icon:'🎨', label:'UX Designer',    color:'#ED93B1' },
-  { icon:'🔧', label:'DevOps Eng.',    color:'#FF8C00' },
-  { icon:'🤖', label:'ML Engineer',    color:'#EA4335' },
-  { icon:'📱', label:'Mobile Dev',     color:'#00B4CC' },
-  { icon:'🛡️', label:'Security Eng.', color:'#2D1F42' },
-  { icon:'✍️', label:'Tech Writer',   color:'#20C997' },
-  { icon:'📊', label:'Data Engineer',  color:'#FBBC05' },
-];
-
-const IDENTITY_VIBE_PRESETS = [
-  { emoji:'🦉', label:'Night Owl',        color:'#1a1a2e' },
-  { emoji:'🏡', label:'Remote Worker',    color:'#00C9A7' },
-  { emoji:'❤️', label:'Open Source',      color:'#FF8C00' },
-  { emoji:'☕', label:'Coffee Addict',    color:'#8B5A2B' },
-  { emoji:'🌑', label:'Dark Mode Only',   color:'#000000' },
-  { emoji:'⌨️', label:'Keyboard Warrior', color:'#64748B' },
-  { emoji:'🌿', label:'Git Addict',       color:'#F05032' },
-  { emoji:'📦', label:'npm install',      color:'#CB3837' },
-  { emoji:'🐧', label:'Linux User',       color:'#FCC624' },
-  { emoji:'⚡', label:'Hackathon Hero',   color:'#FBBC05' },
-];
-
-function getFluentIconSVG(iconName, size = 24) {
-  // Iconify API를 통한 Fluent Icons
-  return `https://api.iconify.design/fluent/${iconName}-${size}-filled.svg`;
-}
-
-function uid() { return 'b' + (++WE._uid); }
-
-/* ── 카드 스타일 맵 ──────────────────────────────────── */
-const STYLE_CLASS = {
-  glass:    'ws-glass',
-  dark:     'ws-dark',
-  neu:      'ws-neu',
-  border:   'ws-border',
-  gradient: 'ws-gradient',
-  minimal:  'ws-minimal',
-};
-
-/* ══════════════════════════════════════════════════════
-   BLOCK PANEL — 왼쪽 패널 렌더
-══════════════════════════════════════════════════════ */
-
-
-function renderBlockList() {
-  const list = document.getElementById('block-list');
-  if (!list) return;
-
-  list.innerHTML = WE.blocks.map(b => `
-    <div class="block-item" data-id="${b.id}">
-      <div class="block-item-header">
-        <span class="block-drag">⠿</span>
-        <span class="block-icon">${BLOCK_ICON[b.type] || '▪'}</span>
-        <span class="block-label">${BLOCK_LABEL[b.type] || b.type}</span>
-        <button class="block-toggle ${b.collapsed ? '' : 'open'}"
-                onclick="toggleBlock('${b.id}')">▾</button>
-        <button class="block-remove" onclick="removeBlock('${b.id}')">✕</button>
-      </div>
-      <div class="block-fields ${b.collapsed ? 'hidden' : ''}">
-        ${renderBlockFields(b)}
-      </div>
-    </div>
-  `).join('');
-
-  initDrag();
-}
-
-const BLOCK_ICON  = { 
-  avatar:  `<img src="${getFluentIconSVG('person', 20)}" style="width:18px;height:18px;">`, 
-  name:    `<img src="${getFluentIconSVG('text-edit-style', 20)}" style="width:18px;height:18px;">`, 
-  stats:   `<img src="${getFluentIconSVG('data-bar-vertical', 20)}" style="width:18px;height:18px;">`, 
-  badge:   `<img src="${getFluentIconSVG('tag', 20)}" style="width:18px;height:18px;">`,
-  streak:  `<img src="${getFluentIconSVG('fire', 20)}" style="width:18px;height:18px;">`, 
-  links:   `<img src="${getFluentIconSVG('link', 20)}" style="width:18px;height:18px;">`, 
-  bio:     `<img src="${getFluentIconSVG('document-text', 20)}" style="width:18px;height:18px;">`, 
-  divider: `<img src="${getFluentIconSVG('line-horizontal-1', 20)}" style="width:18px;height:18px;">`, 
-  trophy:  `<img src="${getFluentIconSVG('trophy', 20)}" style="width:18px;height:18px;">`, 
-  hits:    `<img src="${getFluentIconSVG('eye', 20)}" style="width:18px;height:18px;">`, 
-  coffee:  `<img src="${getFluentIconSVG('drink-coffee', 20)}" style="width:18px;height:18px;">`, 
-  banner:  `<img src="${getFluentIconSVG('image', 20)}" style="width:18px;height:18px;">`, 
-  typing:  `<img src="${getFluentIconSVG('keyboard', 20)}" style="width:18px;height:18px;">`,
-  snake:   `<img src="${getFluentIconSVG('animal-cat', 20)}" style="width:18px;height:18px;">`,
-};
-const BLOCK_LABEL = {
-  avatar:'이모지 아바타', name:'이름 / 직무', stats:'Stats 숫자',
-  badge:'배지', streak:'스트릭', links:'링크 버튼', bio:'소개글',
-  divider:'구분선', trophy:'GitHub Trophy', hits:'Hits 카운터',
-  coffee:'커피 카운터', banner:'배너', typing:'타이핑 SVG', snake:'Snake Game',
-};
-
-/* ── 블록 카테고리 (탭화용) ──────────────────────────── */
-const BLOCK_CATEGORIES = {
-  core:     { label: '기본',  blocks: ['avatar', 'name', 'bio', 'divider'] },
-  stats:    { label: '데이터', blocks: ['stats', 'streak', 'hits', 'coffee'] },
-  badge:    { label: '배지',  blocks: ['badge'] },
-  extended: { label: '확장',  blocks: ['banner', 'typing', 'trophy', 'snake'] },
-  links:    { label: 'Links', blocks: ['links'] },
-};
-
-const BLOCK_ADD_META = {
-  avatar:  { emoji: '👤', label: '이모지' },
-  name:    { emoji: '📝', label: '이름/직무' },
-  bio:     { emoji: '💬', label: '소개글' },
-  divider: { emoji: '━',  label: '구분선' },
-  stats:   { emoji: '📊', label: 'Stats' },
-  streak:  { emoji: '🔥', label: '스트릭' },
-  hits:    { emoji: '👁️', label: 'Hits' },
-  coffee:  { emoji: '☕', label: '커피' },
-  badge:   { emoji: '🏷️', label: '배지' },
-  links:   { emoji: '🔗', label: '링크' },
-  banner:  { emoji: '🎨', label: '배너' },
-  typing:  { emoji: '⌨️', label: '타이핑' },
-  trophy:  { emoji: '🏆', label: 'Trophy' },
-  snake:   { emoji: '🐍', label: 'Snake' },
-};
-
-function switchBlockTab(el, category) {
-  document.querySelectorAll('.block-tab-btn').forEach(b => b.classList.remove('on'));
-  el.classList.add('on');
-  renderBlockAddGrid(category);
-}
-
-function renderBlockAddGrid(category = 'core') {
-  const grid = document.getElementById('block-add-grid');
-  if (!grid) return;
-  const blocks = BLOCK_CATEGORIES[category]?.blocks || [];
-  grid.innerHTML = blocks.map(type => {
-    const meta = BLOCK_ADD_META[type] || { emoji: '▪', label: type };
-    return `<button class="block-add-btn" onclick="addBlock('${type}')">
-      <span style="font-size:15px;">${meta.emoji}</span> ${meta.label}
-    </button>`;
-  }).join('');
-}
-
-function renderBlockFields(b) {
-  const d = b.data;
-  switch (b.type) {
-
-    case 'avatar':
-      let emojiTabs = '<div class="emoji-picker-scroll">';
-      
-      // Fluent System Icons
-      emojiTabs += `
-        <div class="field-label" style="margin:4px 0 8px">Fluent System Icons</div>
-        <div class="emoji-picker" style="grid-template-columns: repeat(5, 1fr); gap: 6px;">
-          ${AVATAR_DATA.fluentIcons.map(icon => {
-            const val = `fluent:${icon.name}`;
-            const isSelected = d.emoji === val;
-            return `
-              <button class="ep-btn ${isSelected ? 'on' : ''}" style="height:50px;"
-                      onclick="setBlockData('${b.id}','emoji','${val}')" title="${icon.label}">
-                <img src="${getFluentIconSVG(icon.name, 24)}" style="width:28px; height:28px; object-fit:contain;" alt="${icon.label}">
-              </button>`;
-          }).join('')}
-        </div>`;
-      
-      emojiTabs += '</div>'; // close scroll container
-
-      return `<div class="field-row">${emojiTabs}</div>`;
-
-    case 'name':
-      return `
-        <div class="field-row">
-          <label class="field-label">GitHub 사용자명 <span style="color:var(--google-red)">*</span></label>
-          <input class="field-input" value="${d.username || ''}" placeholder="octocat"
-                 oninput="setBlockData('${b.id}','username',this.value)"
-                 style="border-color:${d.username ? 'rgba(0,0,0,0.1)' : 'rgba(234,67,53,0.4)'}">
-        </div>
-        <div class="field-row">
-          <label class="field-label">표시 이름</label>
-          <input class="field-input" value="${d.name || ''}" placeholder="The Octocat"
-                 oninput="setBlockData('${b.id}','name',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">직무 / 한 줄 소개</label>
-          <input class="field-input" value="${d.role || ''}" placeholder="Full-stack Developer"
-                 oninput="setBlockData('${b.id}','role',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">핸들 (선택)</label>
-          <input class="field-input" value="${d.handle || ''}" placeholder="@octocat"
-                 oninput="setBlockData('${b.id}','handle',this.value)">
-        </div>`;
-
-    case 'stats':
-      return d.items.map((item, i) => `
-        <div class="field-row stat-row">
-          <input class="field-input" value="${item.label}" placeholder="라벨"
-                 oninput="setStatItem('${b.id}',${i},'label',this.value)" style="flex:1.2">
-          <input class="field-input" value="${item.val}" placeholder="값"
-                 oninput="setStatItem('${b.id}',${i},'val',this.value)" style="flex:1">
-          <button class="btn-icon-sm" onclick="removeStatItem('${b.id}',${i})">✕</button>
-        </div>
-      `).join('') + `
-        <button class="btn-add-row" onclick="addStatItem('${b.id}')">+ 항목 추가</button>`;
-
-    case 'streak':
-      return `
-        <div class="field-row">
-          <label class="field-label">현재 스트릭 (일)</label>
-          <input class="field-input" value="${d.current || '42'}" type="number"
-                 oninput="setBlockData('${b.id}','current',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">최장 스트릭</label>
-          <input class="field-input" value="${d.longest || '87'}" type="number"
-                 oninput="setBlockData('${b.id}','longest',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">총 기여도</label>
-          <input class="field-input" value="${d.total || '1,247'}"
-                 oninput="setBlockData('${b.id}','total',this.value)">
-        </div>`;
-
-    case 'links':
-      return `
-        <div id="links-${b.id}">
-          ${(d.items || []).map((item, i) => `
-            <div class="field-row link-row">
-              <select class="field-select" onchange="setLinkItem('${b.id}',${i},'type',this.value)">
-                ${['github','blog','email','linkedin','twitter','instagram','youtube','discord','notion','portfolio'].map(t =>
-                  `<option value="${t}" ${item.type===t?'selected':''}>${t}</option>`
-                ).join('')}
-              </select>
-              <input class="field-input" value="${item.url || ''}" placeholder="URL"
-                     oninput="setLinkItem('${b.id}',${i},'url',this.value)">
-              <button class="btn-icon-sm" onclick="removeLinkItem('${b.id}',${i})">✕</button>
-            </div>
-          `).join('')}
-        </div>
-        <button class="btn-add-row" onclick="addLinkItem('${b.id}')">+ 링크 추가</button>`;
-
-    case 'bio':
-      return `
-        <div class="field-row">
-          <textarea class="field-input" rows="3" style="resize:vertical"
-                    oninput="setBlockData('${b.id}','text',this.value)"
-                    placeholder="한 줄 소개를 입력하세요">${d.text || ''}</textarea>
-        </div>`;
-
-    case 'divider':
-      return `<div style="font-size:11px;color:var(--text-hint);padding:4px 0;">구분선이 추가됩니다</div>`;
-
-    case 'trophy':
-      return `
-        <div class="field-row">
-          <label class="field-label">GitHub 사용자명 <span style="color:var(--google-red)">*</span></label>
-          <input class="field-input" value="${d.username || ''}" placeholder="octocat"
-                 oninput="setBlockData('${b.id}','username',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">테마</label>
-          <select class="field-select" onchange="setBlockData('${b.id}','theme',this.value)">
-            ${['flat','onedark','gruvbox','dracula','monokai','chalk','nord','alduin','darkhub','juicyfresh','buddhism','oldie','radical','tokyonight'].map(t =>
-              `<option value="${t}" ${(d.theme||'flat')===t?'selected':''}>${t}</option>`
-            ).join('')}
-          </select>
-        </div>
-        <div class="field-row" style="background:rgba(66,133,244,0.06);border-radius:8px;padding:8px;font-size:11px;color:var(--text-sub);">
-          💡 GitHub 프로필 트로피를 자동으로 가져옵니다
-        </div>`;
-
-    case 'snake':
-      return `
-        <div class="field-row">
-          <label class="field-label">GitHub 사용자명 <span style="color:var(--google-red)">*</span></label>
-          <input class="field-input" value="${d.username || ''}" placeholder="octocat"
-                 oninput="setBlockData('${b.id}','username',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">색상 테마</label>
-          <select class="field-select" onchange="setBlockData('${b.id}','colorScheme',this.value)">
-            <option value="github" ${(d.colorScheme||'github')==='github'?'selected':''}>GitHub (기본)</option>
-            <option value="github-dark" ${d.colorScheme==='github-dark'?'selected':''}>GitHub Dark</option>
-          </select>
-        </div>
-        <div class="field-row" style="background:rgba(52,168,83,0.06);border-radius:8px;padding:8px;font-size:11px;color:var(--text-sub);">
-          🐍 기여 그래프를 먹는 스네이크 게임 애니메이션
-        </div>`;
-
-    case 'hits':
-      return `
-        <div class="field-row">
-          <label class="field-label">GitHub 사용자명 <span style="color:var(--google-red)">*</span></label>
-          <input class="field-input" value="${d.username || ''}" placeholder="octocat"
-                 oninput="setBlockData('${b.id}','username',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">레포지토리 이름 (선택)</label>
-          <input class="field-input" value="${d.repo || ''}" placeholder="octocat (비우면 프로필 카운터)"
-                 oninput="setBlockData('${b.id}','repo',this.value)">
-        </div>
-        <div class="field-row" style="background:rgba(52,168,83,0.06);border-radius:8px;padding:8px;font-size:11px;color:var(--text-sub);">
-          👁️ seeyoufarm.com 방문자 카운터 배지
-        </div>`;
-
-    case 'coffee':
-      return `
-        <div class="field-row">
-          <label class="field-label">오늘 마신 잔 수</label>
-          <input class="field-input" value="${d.cups || '2'}" type="number" min="0" max="10"
-                 oninput="setBlockData('${b.id}','cups',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">최대 잔 수</label>
-          <input class="field-input" value="${d.maxCups || '4'}" type="number" min="1" max="10"
-                 oninput="setBlockData('${b.id}','maxCups',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">음료 아이콘</label>
-          <select class="field-select" onchange="setBlockData('${b.id}','drinkEmoji',this.value)">
-            <option value="fluent:drink-coffee" ${(d.drinkEmoji||'fluent:drink-coffee')==='fluent:drink-coffee'?'selected':''}>☕ Coffee</option>
-            <option value="fluent:drink-beer" ${d.drinkEmoji==='fluent:drink-beer'?'selected':''}>🍺 Beer</option>
-            <option value="fluent:drink-wine" ${d.drinkEmoji==='fluent:drink-wine'?'selected':''}>🍷 Wine</option>
-            <option value="fluent:drink-margarita" ${d.drinkEmoji==='fluent:drink-margarita'?'selected':''}>🍹 Cocktail</option>
-          </select>
-        </div>`;
-
-    case 'banner':
-      return `
-        <div class="field-row">
-          <label class="field-label">배너 텍스트</label>
-          <input class="field-input" value="${d.text || 'Hi! Welcome!'}" placeholder="Hi! Welcome!"
-                 oninput="setBlockData('${b.id}','text',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">배너 스타일</label>
-          <select class="field-select" onchange="setBlockData('${b.id}','bannerType',this.value)">
-            <option value="wave" ${(d.bannerType||'wave')==='wave'?'selected':''}>🌊 Wave</option>
-            <option value="slice" ${d.bannerType==='slice'?'selected':''}>✂️ Slice</option>
-            <option value="egg" ${d.bannerType==='egg'?'selected':''}>🥚 Egg</option>
-            <option value="cylinder" ${d.bannerType==='cylinder'?'selected':''}>🔵 Cylinder</option>
-            <option value="shark" ${d.bannerType==='shark'?'selected':''}>🦈 Shark (Dark)</option>
-          </select>
-        </div>
-        <div class="field-row">
-          <label class="field-label">배경 색상</label>
-          <input class="field-input" value="${d.color || 'ED93B1'}" placeholder="ED93B1 (hex, # 없이)"
-                 oninput="setBlockData('${b.id}','color',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">높이 (px)</label>
-          <input class="field-input" value="${d.height || '160'}" type="number"
-                 oninput="setBlockData('${b.id}','height',this.value)">
-        </div>`;
-
-    case 'typing':
-      return `
-        <div class="field-row">
-          <label class="field-label">타이핑 텍스트 (줄바꿈은 ; 로 구분)</label>
-          <input class="field-input" value="${d.lines || "I'm a Developer;I love Open Source"}"
-                 placeholder="Hello World;I love coding"
-                 oninput="setBlockData('${b.id}','lines',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">폰트 색상 (hex)</label>
-          <input class="field-input" value="${d.color || '4285F4'}" placeholder="4285F4"
-                 oninput="setBlockData('${b.id}','color',this.value)">
-        </div>
-        <div class="field-row">
-          <label class="field-label">폰트 크기</label>
-          <input class="field-input" value="${d.size || '22'}" type="number"
-                 oninput="setBlockData('${b.id}','size',this.value)">
-        </div>`;
-
-    case 'badge':
-      return `
-        <div class="field-row">
-          <label class="field-label">배지 타입</label>
-          <select class="field-select" onchange="setBlockData('${b.id}','type',this.value);renderBlockList();">
-            <option value="tech"   ${(d.type||'tech')==='tech'  ?'selected':''}>기술 스택</option>
-            <option value="mbti"   ${d.type==='mbti'  ?'selected':''}>MBTI</option>
-            <option value="status" ${d.type==='status'?'selected':''}>현재 상태</option>
-            <option value="role"   ${d.type==='role'  ?'selected':''}>역할</option>
-            <option value="vibe"   ${d.type==='vibe'  ?'selected':''}>바이브</option>
-          </select>
-        </div>
-        ${renderBadgeSubFields(b, d)}`;
-
-    default: return '';
+  /* ── tiny utils ─────────────────────────────────────── */
+  function hexA(hex, a) {
+    const h = String(hex || '').replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(h)) return `rgba(167,139,250,${a})`;
+    return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
   }
-}
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  const uid = () => 'b' + (++WE._uid);
+  const $ = (sel) => document.querySelector(sel);
+  const qsa = (sel) => Array.prototype.slice.call(document.querySelectorAll(sel));
 
-/* ── badge 서브필드 헬퍼 ─────────────────────────────── */
-function renderBadgeSubFields(b, d) {
-  const type = d.type || 'tech';
-  if (type === 'tech') {
-    return `
-      <div class="tag-wrap" id="tags-${b.id}">
-        ${(d.techs||[]).map((t,i) => `
-          <span class="tag tag-pk">${t}
-            <button class="tag-x" onclick="removeBadgeTech('${b.id}',${i})">×</button>
-          </span>`).join('')}
-      </div>
-      <input class="field-input" placeholder="기술명 입력 후 Enter" style="margin-top:6px"
-             onkeydown="addBadgeTech(event,'${b.id}',this)">`;
-  }
-  if (type === 'mbti') {
-    return `
-      <div class="field-row">
-        <label class="field-label">MBTI 유형</label>
-        <select class="field-select" onchange="setBlockData('${b.id}','mbti',this.value)">
-          ${Object.keys(IDENTITY_MBTI_COLORS).map(t =>
-            `<option value="${t}" ${(d.mbti||'ENFP')===t?'selected':''}>${t}</option>`
-          ).join('')}
-        </select>
-      </div>`;
-  }
-  if (type === 'status') {
-    return `
-      <div class="field-row">
-        <label class="field-label">프리셋</label>
-        <select class="field-select" onchange="applyBadgeStatusPreset('${b.id}',this.value)">
-          <option value="">커스텀</option>
-          ${IDENTITY_STATUS_PRESETS.map((p,i) =>
-            `<option value="${i}">${p.emoji} ${p.label}</option>`
-          ).join('')}
-        </select>
-      </div>
-      <div class="field-row">
-        <label class="field-label">이모지</label>
-        <input class="field-input" value="${d.statusEmoji||'🟢'}" placeholder="🟢"
-               oninput="setBlockData('${b.id}','statusEmoji',this.value)">
-      </div>
-      <div class="field-row">
-        <label class="field-label">메시지</label>
-        <input class="field-input" value="${d.statusMsg||'Coding'}" placeholder="Coding"
-               oninput="setBlockData('${b.id}','statusMsg',this.value)">
-      </div>
-      <div class="field-row">
-        <label class="field-label">색상</label>
-        <input type="color" value="${d.statusColor||'#34A853'}"
-               oninput="setBlockData('${b.id}','statusColor',this.value)">
-      </div>`;
-  }
-  if (type === 'role') {
-    return `
-      <div class="field-row">
-        <label class="field-label">프리셋</label>
-        <select class="field-select" onchange="applyBadgeRolePreset('${b.id}',this.value)">
-          <option value="">커스텀</option>
-          ${IDENTITY_ROLE_PRESETS.map((p,i) =>
-            `<option value="${i}">${p.icon} ${p.label}</option>`
-          ).join('')}
-        </select>
-      </div>
-      <div class="field-row">
-        <label class="field-label">아이콘</label>
-        <input class="field-input" value="${d.roleIcon||'🌐'}" placeholder="🌐"
-               oninput="setBlockData('${b.id}','roleIcon',this.value)">
-      </div>
-      <div class="field-row">
-        <label class="field-label">역할명</label>
-        <input class="field-input" value="${d.roleMsg||'Frontend Dev'}" placeholder="Frontend Dev"
-               oninput="setBlockData('${b.id}','roleMsg',this.value)">
-      </div>
-      <div class="field-row">
-        <label class="field-label">색상</label>
-        <input type="color" value="${d.roleColor||'#4285F4'}"
-               oninput="setBlockData('${b.id}','roleColor',this.value)">
-      </div>`;
-  }
-  if (type === 'vibe') {
-    return `
-      <div class="field-row">
-        <label class="field-label">프리셋</label>
-        <select class="field-select" onchange="applyBadgeVibePreset('${b.id}',this.value)">
-          <option value="">커스텀</option>
-          ${IDENTITY_VIBE_PRESETS.map((p,i) =>
-            `<option value="${i}">${p.emoji} ${p.label}</option>`
-          ).join('')}
-        </select>
-      </div>
-      <div class="field-row">
-        <label class="field-label">이모지</label>
-        <input class="field-input" value="${d.vibeEmoji||'🦉'}" placeholder="🦉"
-               oninput="setBlockData('${b.id}','vibeEmoji',this.value)">
-      </div>
-      <div class="field-row">
-        <label class="field-label">메시지</label>
-        <input class="field-input" value="${d.vibeMsg||'Night Owl'}" placeholder="Night Owl"
-               oninput="setBlockData('${b.id}','vibeMsg',this.value)">
-      </div>
-      <div class="field-row">
-        <label class="field-label">색상</label>
-        <input type="color" value="${d.vibeColor||'#1a1a2e'}"
-               oninput="setBlockData('${b.id}','vibeColor',this.value)">
-      </div>`;
-  }
-  return '';
-}
-
-function addBadgeTech(e, id, input) {
-  if (e.key !== 'Enter' || !input.value.trim()) return;
-  const b = WE.blocks.find(b => b.id === id);
-  if (b) {
-    if (!b.data.techs) b.data.techs = [];
-    b.data.techs.push(input.value.trim());
-    input.value = '';
+  /* ── template / state ───────────────────────────────── */
+  function applyTemplate(id, opts) {
+    const tpl = window.getById ? window.getById(id) : null;
+    if (!tpl) return;
+    WE.templateId = id;
+    WE.theme = tpl.theme;
+    WE.useTheme = true;
+    WE.style = (tpl.style || 'glass');
+    WE.accent = (tpl.accentColor || '#A78BFA').toUpperCase();
+    WE.blocks = tpl.blocks.map(b => ({ id: uid(), type: b.type, data: JSON.parse(JSON.stringify(b.data)), collapsed: false }));
+    WE.blockTab = 'core';
+    syncURL(id);
+    renderPresetActive();
+    renderStyleUI();
     renderBlockList();
-    renderWidget();
-  }
-}
-
-function removeBadgeTech(id, i) {
-  const b = WE.blocks.find(b => b.id === id);
-  if (b && b.data.techs) { b.data.techs.splice(i, 1); renderBlockList(); renderWidget(); }
-}
-
-function applyBadgeStatusPreset(id, idx) {
-  if (idx === '') return;
-  const p = IDENTITY_STATUS_PRESETS[parseInt(idx)];
-  if (!p) return;
-  const b = WE.blocks.find(b => b.id === id);
-  if (b) { b.data.statusEmoji = p.emoji; b.data.statusMsg = p.label; b.data.statusColor = p.color; renderBlockList(); renderWidget(); }
-}
-
-function applyBadgeRolePreset(id, idx) {
-  if (idx === '') return;
-  const p = IDENTITY_ROLE_PRESETS[parseInt(idx)];
-  if (!p) return;
-  const b = WE.blocks.find(b => b.id === id);
-  if (b) { b.data.roleIcon = p.icon; b.data.roleMsg = p.label; b.data.roleColor = p.color; renderBlockList(); renderWidget(); }
-}
-
-function applyBadgeVibePreset(id, idx) {
-  if (idx === '') return;
-  const p = IDENTITY_VIBE_PRESETS[parseInt(idx)];
-  if (!p) return;
-  const b = WE.blocks.find(b => b.id === id);
-  if (b) { b.data.vibeEmoji = p.emoji; b.data.vibeMsg = p.label; b.data.vibeColor = p.color; renderBlockList(); renderWidget(); }
-}
-
-
-
-// 테마명 → 카드 스타일 매핑
-const THEME_TO_STYLE = {
-  'cotton-candy': 'glass',   'lavender-sky': 'gradient', 'cream-glass': 'glass',
-  'aqua-veil': 'dark',       'dark-candy': 'dark',       'plum-night': 'dark',
-  'dusk-purple': 'gradient', 'neu-candy': 'neu',         'neu-rose': 'neu',
-  'candy-burst': 'border',   'badge-minimal': 'minimal', 'badge-glass': 'glass',
-  'badge-soft': 'neu',       'badge-pastel': 'glass',    'badge-dark-pro': 'dark',
-  'badge-stack-heavy': 'border', 'badge-clean': 'minimal', 'badge-cloud': 'glass',
-  'badge-frontend': 'glass', 'badge-backend': 'dark',
-  'profile-minimal': 'minimal', 'profile-dark-hero': 'dark', 'profile-soft': 'neu',
-  'profile-character': 'glass', 'profile-obsidian': 'dark', 'profile-glass-grid': 'glass',
-  'profile-interactive': 'glass', 'profile-portfolio': 'glass', 'profile-simple-dark': 'dark',
-  'dev-card': 'dark',        'designer': 'gradient',     'engineer': 'dark',
-  'creator': 'border',       'tech-light': 'glass',      'tech-dark': 'dark',
-  'tech-soft': 'neu',        'stats-lite': 'minimal',    'dark-lite': 'dark',
-  'glass-neon': 'dark',      'aurora': 'dark',           'mono-border': 'border',
-};
-
-// 타입 → 기본 블록 구성
-const TYPE_TO_BLOCKS = {
-  stats: () => [
-    { id: uid(), type: 'avatar',  data: { emoji: 'fluent:person' }, collapsed: false },
-    { id: uid(), type: 'name',    data: { username: '', name: 'The Octocat', role: 'Full-stack Developer', handle: '@octocat' }, collapsed: false },
-    { id: uid(), type: 'stats',   data: { items: [{ label:'Stars', val:'2.8k' }, { label:'Repos', val:'142' }, { label:'Active', val:'98%' }] }, collapsed: false },
-    { id: uid(), type: 'badge',   data: { type:'tech', techs: ['React', 'TypeScript', 'Node.js'] }, collapsed: true },
-  ],
-  tech: () => [
-    { id: uid(), type: 'avatar',  data: { emoji: 'fluent:rocket' }, collapsed: false },
-    { id: uid(), type: 'name',    data: { username: '', name: 'The Octocat', role: 'Tech Stack', handle: '' }, collapsed: false },
-    { id: uid(), type: 'badge',   data: { type:'tech', techs: ['React', 'TypeScript', 'Node.js', 'Python', 'Docker'] }, collapsed: false },
-  ],
-  profile: () => [
-    { id: uid(), type: 'avatar',  data: { emoji: 'fluent:person' }, collapsed: false },
-    { id: uid(), type: 'name',    data: { username: '', name: 'The Octocat', role: 'Full-stack Developer', handle: '@octocat' }, collapsed: false },
-    { id: uid(), type: 'bio',     data: { text: 'Building amazing things with code ✨' }, collapsed: false },
-    { id: uid(), type: 'badge',   data: { type:'tech', techs: ['React', 'TypeScript'] }, collapsed: false },
-    { id: uid(), type: 'links',   data: { items: [{ type:'github', url:'' }, { type:'blog', url:'' }] }, collapsed: false },
-  ],
-  links: () => [
-    { id: uid(), type: 'avatar',  data: { emoji: 'fluent:link' }, collapsed: false },
-    { id: uid(), type: 'name',    data: { username: '', name: 'The Octocat', role: '링크 모음', handle: '' }, collapsed: false },
-    { id: uid(), type: 'links',   data: { items: [{ type:'github', url:'' }, { type:'blog', url:'' }, { type:'email', url:'' }] }, collapsed: false },
-  ],
-  banner: () => [
-    { id: uid(), type: 'avatar',  data: { emoji: 'fluent:emoji' }, collapsed: false },
-    { id: uid(), type: 'name',    data: { username: '', name: 'Hi! Welcome!', role: '', handle: '' }, collapsed: false },
-    { id: uid(), type: 'bio',     data: { text: 'GitHub 프로필에 오신 것을 환영합니다.' }, collapsed: false },
-  ],
-  creative: (tplId) => {
-    // 템플릿 ID에 따라 적절한 블록 구성
-    if (tplId === 'banner-10') return [{ id: uid(), type: 'snake', data: { username: '' } }];
-    if (tplId === 'banner-09') return [{ id: uid(), type: 'trophy', data: { username: '' } }];
-    if (tplId === 'banner-07' || tplId === 'banner-11') return [{ id: uid(), type: 'hits', data: { username: '' } }];
-    if (tplId === 'links-11') return [{ id: uid(), type: 'coffee', data: { cups: '2', maxCups: '4' } }];
-    return [{ id: uid(), type: 'avatar', data: { emoji: 'fluent:sparkle' } }];
-  }
-};
-
-function applyPreset(templateId) {
-  const registry = window.TEMPLATE_REGISTRY || window.TEMPLATES;
-  const tpl = registry && registry.find(t => t.id === templateId);
-  if (!tpl) { console.warn('[ReadMe.kit] Template not found:', templateId); return; }
-
-  console.log('[GitGloss] Applying preset:', tpl.title, '| style:', THEME_TO_STYLE[tpl.theme] || 'glass');
-
-  // 1. 카드 스타일 + 액센트 적용
-  const style = THEME_TO_STYLE[tpl.theme] || 'glass';
-  WE.style  = style;
-  WE.accent = tpl.accentColor || '#4285F4';
-  WE.preset = templateId;
-
-  // 2. 블록 구성 — 템플릿에 blocks 정의가 있으면 직접 사용, 없으면 팩토리 폴백
-  if (tpl.blocks && tpl.blocks.length > 0) {
-    WE.blocks = tpl.blocks.map(b => ({ ...b, id: uid(), collapsed: false }));
-  } else {
-    const typeKey = ['stats','tech','profile','links','creative','banner'].includes(tpl.type)
-      ? tpl.type : 'stats';
-    WE.blocks = typeKey === 'creative' ? TYPE_TO_BLOCKS.creative(templateId) : TYPE_TO_BLOCKS[typeKey]();
+    renderBlockTabs();
+    if (!opts || !opts.keepCode) updatePreview();
   }
 
-  // 3. 스타일 버튼 UI 동기화
-  document.querySelectorAll('.style-btn').forEach(b => {
-    b.classList.toggle('on', b.dataset.style === style);
-  });
+  function syncURL(id) {
+    try {
+      const url = new URL(window.location.href);
+      if (id) url.searchParams.set('template', id); else url.searchParams.delete('template');
+      window.history.replaceState({}, '', url.toString());
+    } catch (e) { /* ignore */ }
+  }
 
-  // 4. 색상 스와치 동기화
-  document.querySelectorAll('.sw').forEach(s => {
-    s.classList.toggle('on', s.title === WE.accent);
-  });
+  /* ── preset grid ────────────────────────────────────── */
+  function renderPresetFilters() {
+    const box = $('#preset-filters');
+    if (!box) return;
+    const types = ['all'].concat(window.TEMPLATE_TYPES || []);
+    box.innerHTML = types.map(t => `<button class="preset-filter ${WE.presetFilter === t ? 'on' : ''}" data-type="${t}">${esc(tr('cat.' + t))}</button>`).join('');
+    box.onclick = (e) => {
+      const b = e.target.closest('.preset-filter');
+      if (!b) return;
+      WE.presetFilter = b.getAttribute('data-type');
+      renderPresetFilters();
+      renderPresetGrid();
+    };
+  }
 
-  // 5. 프리셋 썸네일 활성화
-  document.querySelectorAll('.preset-thumb').forEach(p => {
-    p.classList.toggle('on', p.dataset.id === templateId);
-  });
+  function renderPresetGrid() {
+    const grid = $('#preset-grid');
+    if (!grid) return;
+    const list = WE.presetFilter === 'all' ? window.TEMPLATES : window.TEMPLATES.filter(t => t.type === WE.presetFilter);
+    grid.innerHTML = list.map(tpl => `
+      <button class="preset-thumb ${WE.templateId === tpl.id ? 'on' : ''}" data-id="${tpl.id}" title="${esc(RK().tplTitle(tpl))}">
+        <span class="preset-swatch" style="background:${swatchFor(tpl)}">
+          <img src="assets/previews/${tpl.id}.svg" alt="" loading="lazy" decoding="async" onerror="this.remove()">
+        </span>
+        <span class="preset-thumb-name">${esc(RK().tplTitle(tpl))}</span>
+        ${tpl.badge ? `<span class="preset-badge" style="${tpl.badge === 'HOT' ? 'background:#ff5c8a;color:#fff' : ''}">${tpl.badge}</span>` : ''}
+      </button>`).join('');
+    grid.onclick = (e) => {
+      const b = e.target.closest('.preset-thumb');
+      if (!b) return;
+      applyTemplate(b.getAttribute('data-id'));
+      if (window.innerWidth <= 980) switchMobileTab('blocks');
+    };
+  }
 
-  // 6. 그라디언트 피커 닫기
-  const picker = document.getElementById('gradient-picker');
-  if (picker) picker.classList.remove('open');
-
-  // 7. 렌더 — 블록 패널 + 위젯 카드 동시 업데이트
-  renderBlockList();
-  renderWidget();
-}
-
-/* ── URL 파라미터로 프리셋 초기화 ────────────────────── */
-function initBuilder() {
-  const params = new URLSearchParams(window.location.search);
-  const templateId = params.get('template') || params.get('preset');
-  if (templateId) {
-    const registry = window.TEMPLATE_REGISTRY || TEMPLATES;
-    const target = registry.find(t => t.id === templateId);
-    if (target) {
-      // 블록 데이터 교체 (깊은 복사로 원본 보호)
-      if (target.blocks && target.blocks.length > 0) {
-        WE.blocks = JSON.parse(JSON.stringify(target.blocks))
-          .map(b => ({ ...b, id: uid(), collapsed: false }));
-      } else {
-        // blocks 미정의 템플릿은 기존 팩토리 폴백
-        const typeKey = ['stats','tech','profile','links','creative','banner'].includes(target.type)
-          ? target.type : 'stats';
-        WE.blocks = typeKey === 'creative'
-          ? TYPE_TO_BLOCKS.creative(templateId)
-          : TYPE_TO_BLOCKS[typeKey]();
-      }
-
-      // 스타일 + 액센트 적용
-      WE.style  = target.style || THEME_TO_STYLE[target.theme] || 'glass';
-      WE.accent = target.accentColor || '#4285F4';
-      WE.preset = templateId;
-
-      // UI 동기화
-      document.querySelectorAll('.style-btn').forEach(b =>
-        b.classList.toggle('on', b.dataset.style === WE.style));
-      document.querySelectorAll('.sw').forEach(s =>
-        s.classList.toggle('on', s.title === WE.accent));
-      document.querySelectorAll('.preset-thumb').forEach(p =>
-        p.classList.toggle('on', p.dataset.id === templateId));
-
-      console.log(`[ReadMe.kit] Loaded: ${target.title}`);
+  function renderPresetActive() {
+    qsa('.preset-thumb').forEach(p => p.classList.toggle('on', p.getAttribute('data-id') === WE.templateId));
+    const label = $('#preview-tpl');
+    if (label) {
+      const tpl = window.getById ? window.getById(WE.templateId) : null;
+      label.textContent = tpl ? RK().tplTitle(tpl) : '';
     }
   }
 
-  renderBlockList();
-  renderWidget();
-}
-
-// 하위 호환 — applyPresetFromURL은 initBuilder로 위임
-function applyPresetFromURL() { initBuilder(); }
-
-function switchPresetFilter(el, type) {
-  document.querySelectorAll('.preset-filter').forEach(b => b.classList.remove('on'));
-  el.classList.add('on');
-  renderPresetGrid(type);
-
-  // 해당 타입의 첫 번째 프리셋 자동 적용
-  const registry = window.TEMPLATE_REGISTRY || window.TEMPLATES;
-  if (registry) {
-    const first = type === 'all'
-      ? registry[0]
-      : registry.find(t => t.type === type);
-    if (first) applyPreset(first.id);
+  /* ── style / accent UI ──────────────────────────────── */
+  function renderStyleUI() {
+    const grid = $('#style-grid');
+    if (grid) {
+      grid.innerHTML = STYLES.map(s => `<button class="style-btn ${(!WE.useTheme && WE.style === s) ? 'on' : ''}" data-style="${s}"><span>${styleEmoji(s)}</span>${esc(tr('b.style.' + s))}</button>`).join('');
+      grid.onclick = (e) => {
+        const b = e.target.closest('.style-btn');
+        if (!b) return;
+        WE.style = b.getAttribute('data-style');
+        WE.useTheme = false;
+        renderStyleUI();
+        updatePreview();
+      };
+    }
+    const gradRow = $('#grad-row');
+    if (gradRow) {
+      gradRow.innerHTML = Object.keys(GRADS).map(g => `<button class="grad-opt ${WE.grad === g ? 'on' : ''}" data-grad="${g}" title="${esc(tr('b.grad.' + g))}" style="background:linear-gradient(135deg,${GRADS[g].join(',')})"><span>${esc(tr('b.grad.' + g))}</span></button>`).join('');
+      gradRow.classList.toggle('is-off', WE.useTheme || WE.style !== 'gradient');
+      gradRow.onclick = (e) => {
+        const b = e.target.closest('.grad-opt');
+        if (!b) return;
+        WE.grad = b.getAttribute('data-grad');
+        WE.style = 'gradient';
+        WE.useTheme = false;
+        renderStyleUI();
+        updatePreview();
+      };
+    }
+    const row = $('#accent-row');
+    if (row) {
+      row.innerHTML = ACCENTS.map(c => `<button class="sw ${WE.accent.toUpperCase() === c ? 'on' : ''}" data-accent="${c}" style="background:${c}" title="${c}" aria-label="${c}"></button>`).join('') +
+        `<label class="sw-custom" title="${esc(tr('b.accent'))}"><input type="color" id="accent-custom" value="${esc(WE.accent)}" aria-label="${esc(tr('b.accent'))}">🎨</label>`;
+      row.onclick = (e) => {
+        const b = e.target.closest('.sw');
+        if (!b) return;
+        WE.accent = b.getAttribute('data-accent').toUpperCase();
+        renderStyleUI();
+        updatePreview();
+      };
+      const custom = $('#accent-custom');
+      if (custom) custom.addEventListener('input', () => { WE.accent = custom.value.toUpperCase(); qsa('.sw').forEach(s => s.classList.toggle('on', s.getAttribute('data-accent') === WE.accent)); updatePreview(); });
+    }
+    const credit = $('#credit-toggle');
+    if (credit) credit.checked = WE.credit;
   }
-}
+  function styleEmoji(s) { return { glass: '🪟', dark: '🌑', neu: '🫧', border: '⬜', gradient: '🌈', minimal: '◻️' }[s] || '▪'; }
 
-/* ══════════════════════════════════════════════════════
-   PRESET GRID — 왼쪽 패널 프리셋 썸네일
-══════════════════════════════════════════════════════ */
-function renderPresetGrid(filterType = 'all') {
-  const grid = document.getElementById('preset-grid');
-  const registry = window.TEMPLATE_REGISTRY || window.TEMPLATES;
-  if (!grid || !registry) return;
+  /* ── block tabs + add grid ──────────────────────────── */
+  function renderBlockTabs() {
+    const tabs = $('#block-tabs');
+    if (!tabs) return;
+    tabs.innerHTML = Object.keys(BLOCK_CATS).map(c => `<button class="block-tab-btn ${WE.blockTab === c ? 'on' : ''}" data-cat="${c}">${esc(tr('b.block.' + c))}</button>`).join('');
+    tabs.onclick = (e) => {
+      const b = e.target.closest('.block-tab-btn');
+      if (!b) return;
+      WE.blockTab = b.getAttribute('data-cat');
+      renderBlockTabs();
+      renderBlockAddGrid();
+    };
+    renderBlockAddGrid();
+  }
+  function renderBlockAddGrid() {
+    const grid = $('#block-add-grid');
+    if (!grid) return;
+    const list = BLOCK_CATS[WE.blockTab] || BLOCK_CATS.core;
+    grid.innerHTML = list.map(type => `<button class="block-add-btn" data-add="${type}"><span>${BLOCK_ICON[type] || '▪'}</span>${esc(tr(BLOCK_LABEL_KEY[type] || type))}</button>`).join('');
+    grid.onclick = (e) => {
+      const b = e.target.closest('.block-add-btn');
+      if (b) addBlock(b.getAttribute('data-add'));
+    };
+  }
 
-  const list = filterType === 'all'
-    ? registry
-    : registry.filter(t => t.type === filterType);
-
-  grid.innerHTML = list.map(tpl => {
-    const bg = getPresetThumbBg(tpl);
-    return `
-      <button class="preset-thumb ${WE.preset === tpl.id ? 'on' : ''}"
-              data-id="${tpl.id}" title="${tpl.title}">
-        <div class="preset-thumb-inner" style="${bg}">
-          ${tpl.badge ? `<span class="preset-badge">${tpl.badge}</span>` : ''}
-        </div>
-        <div class="preset-thumb-name">${tpl.title}</div>
-      </button>
-    `;
-  }).join('');
-
-  // 이벤트 위임 — onclick 인라인 대신 안전하게 처리
-  grid.onclick = (e) => {
-    const btn = e.target.closest('.preset-thumb');
-    if (!btn) return;
-    applyPreset(btn.dataset.id);
+  const DEFAULTS = {
+    avatar: () => ({ emoji: '😀' }),
+    name: () => ({ name: 'Your Name', role: 'Developer', handle: '@yourhandle' }),
+    bio: () => ({ text: 'Building amazing things with code ✨' }),
+    stats: () => ({ items: [{ label: 'Stars', val: '2.8k' }, { label: 'Repos', val: '142' }, { label: 'Active', val: '98%' }] }),
+    badge: () => ({ type: 'tech', techs: ['React', 'TypeScript'], mbti: 'ENFP', statusEmoji: '🟢', statusMsg: 'Coding', statusColor: '#34a853', roleIcon: '🌐', roleMsg: 'Frontend Dev', roleColor: '#4285f4', vibeEmoji: '🦉', vibeMsg: 'Night Owl', vibeColor: '#1a1a2e' }),
+    streak: () => ({ current: '42', longest: '87', total: '1,247' }),
+    links: () => ({ items: [{ type: 'github', url: '' }, { type: 'blog', url: '' }] }),
+    divider: () => ({}),
+    banner: () => ({ bannerType: 'wave', text: 'Hi! Welcome!', color: 'ED93B1', height: '160' }),
+    typing: () => ({ lines: "I'm a Developer;I love Open Source", color: '61DAFB', size: '22' }),
+    hits: () => ({ username: '', repo: '', count: '1,247' }),
+    trophy: () => ({ username: 'octocat' }),
+    snake: () => ({ username: 'octocat', dark: false }),
+    coffee: () => ({ cups: '2', maxCups: '4', drinkEmoji: '☕' }),
   };
-}
 
-function getPresetThumbBg(tpl) {
-  const darkThemes = ['dark-candy','plum-night','aqua-veil','badge-dark-pro','profile-dark-hero','profile-obsidian','profile-simple-dark','dev-card','engineer','tech-dark','glass-neon','aurora','dark-lite'];
-  const neuThemes  = ['neu-candy','neu-rose','badge-soft','badge-clean','profile-soft','tech-soft'];
-  const gradThemes = ['lavender-sky','dusk-purple','designer'];
-
-  if (darkThemes.includes(tpl.theme)) {
-    return `background:linear-gradient(135deg,#1a1035,#0d0714);`;
-  }
-  if (neuThemes.includes(tpl.theme)) {
-    return `background:linear-gradient(145deg,#f5eaf5,#ede0ed);`;
-  }
-  if (gradThemes.includes(tpl.theme)) {
-    return `background:linear-gradient(135deg,#667eea,#f093fb);`;
-  }
-  const acc = tpl.accentColor || '#4285F4';
-  return `background:linear-gradient(135deg,${hexAlpha(acc,0.12)},${hexAlpha(acc,0.06)});`;
-}
-
-/* ══════════════════════════════════════════════════════
-   BLOCK ACTIONS
-══════════════════════════════════════════════════════ */
-function addBlock(type) {
-  const defaults = {
-    avatar:  { emoji: 'fluent:person' },
-    name:    { username: '', name: '', role: '', handle: '' },
-    stats:   { items: [{ label:'Stars', val:'2.8k' }, { label:'Repos', val:'142' }] },
-    badge:   {
-      type: 'tech',
-      techs: ['React', 'TypeScript'],
-      mbti: 'ENFP',
-      statusEmoji: '🟢', statusMsg: 'Coding',    statusColor: '#34A853',
-      roleIcon:    '🌐', roleMsg:   'Frontend Dev', roleColor: '#4285F4',
-      vibeEmoji:   '🦉', vibeMsg:   'Night Owl',  vibeColor: '#1a1a2e',
-    },
-    streak:  { current: '42', longest: '87', total: '1,247' },
-    links:   { items: [{ type:'github', url:'' }, { type:'blog', url:'' }] },
-    bio:     { text: '' },
-    divider: {},
-    trophy:  { username: '', theme: 'flat' },
-    snake:   { username: '', colorScheme: 'github' },
-    hits:    { username: '', repo: '' },
-    coffee:  { cups: '2', maxCups: '4', drinkEmoji: 'fluent:drink-coffee' },
-    banner:  { text: 'Hi! Welcome!', bannerType: 'wave', color: 'ED93B1', height: '160' },
-    typing:  { lines: "I'm a Developer;I love Open Source", color: '4285F4', size: '22' },
-  };
-  WE.blocks.push({ id: uid(), type, data: defaults[type] || {}, collapsed: false });
-  renderBlockList();
-  renderWidget();
-}
-
-function removeBlock(id) {
-  WE.blocks = WE.blocks.filter(b => b.id !== id);
-  renderBlockList();
-  renderWidget();
-}
-
-function toggleBlock(id) {
-  const b = WE.blocks.find(b => b.id === id);
-  if (b) b.collapsed = !b.collapsed;
-  renderBlockList();
-}
-
-function setBlockData(id, key, val) {
-  const b = WE.blocks.find(b => b.id === id);
-  if (b) { b.data[key] = val; renderWidget(); updateCode(); }
-}
-
-function setStatItem(id, i, key, val) {
-  const b = WE.blocks.find(b => b.id === id);
-  if (b && b.data.items[i]) { b.data.items[i][key] = val; renderWidget(); updateCode(); }
-}
-
-function addStatItem(id) {
-  const b = WE.blocks.find(b => b.id === id);
-  if (b) { b.data.items.push({ label: 'Label', val: '0' }); renderBlockList(); renderWidget(); }
-}
-
-function removeStatItem(id, i) {
-  const b = WE.blocks.find(b => b.id === id);
-  if (b) { b.data.items.splice(i, 1); renderBlockList(); renderWidget(); }
-}
-
-function addBadge(e, id, input) {
-  if (e.key !== 'Enter' || !input.value.trim()) return;
-  const b = WE.blocks.find(b => b.id === id);
-  if (b) { b.data.tags.push(input.value.trim()); input.value = ''; renderBlockList(); renderWidget(); }
-}
-
-function removeBadge(id, i) {
-  const b = WE.blocks.find(b => b.id === id);
-  if (b) { b.data.tags.splice(i, 1); renderBlockList(); renderWidget(); }
-}
-
-function addLinkItem(id) {
-  const b = WE.blocks.find(b => b.id === id);
-  if (b) { b.data.items.push({ type: 'github', url: '' }); renderBlockList(); renderWidget(); }
-}
-
-function removeLinkItem(id, i) {
-  const b = WE.blocks.find(b => b.id === id);
-  if (b) { b.data.items.splice(i, 1); renderBlockList(); renderWidget(); }
-}
-
-function setLinkItem(id, i, key, val) {
-  const b = WE.blocks.find(b => b.id === id);
-  if (b && b.data.items[i]) { b.data.items[i][key] = val; renderWidget(); updateCode(); }
-}
-
-/* ── 스타일 / 액센트 ─────────────────────────────────── */
-const GRADIENT_PRESETS = {
-  sunset:   { from: '#FF6B6B', to: '#FFE66D', mid: '#FF8E53' },
-  ocean:    { from: '#2193b0', to: '#6dd5ed', mid: '#4ab8d4' },
-  forest:   { from: '#134E5E', to: '#71B280', mid: '#2d7a5a' },
-  candy:    { from: '#ED93B1', to: '#9B8FE8', mid: '#c490cc' },
-  midnight: { from: '#0f0c29', to: '#302b63', mid: '#24243e' },
-  aurora:   { from: '#00C9FF', to: '#92FE9D', mid: '#4de8b0' },
-};
-
-WE.gradient = 'candy'; // 기본 그라디언트
-
-function toggleGradientPicker(el) {
-  const picker = document.getElementById('gradient-picker');
-  if (!picker) return;
-  const isOpen = picker.classList.contains('open');
-  if (isOpen) {
-    picker.classList.remove('open');
-  } else {
-    // 다른 스타일 버튼 off, gradient 버튼 on
-    document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('on'));
-    el.classList.add('on');
-    picker.classList.add('open');
-    WE.style = 'gradient';
-    renderWidget();
-  }
-}
-
-function setGradient(el, name) {
-  document.querySelectorAll('.grad-opt').forEach(b => b.classList.remove('on'));
-  el.classList.add('on');
-  WE.gradient = name;
-  WE.style = 'gradient';
-  renderWidget();
-}
-
-function setStyle(el, style) {
-  // gradient picker 닫기
-  const picker = document.getElementById('gradient-picker');
-  if (picker) picker.classList.remove('open');
-
-  document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('on'));
-  el.classList.add('on');
-  WE.style = style;
-  renderWidget();
-}
-
-function setAccent(el, color) {
-  document.querySelectorAll('.sw').forEach(s => s.classList.remove('on'));
-  el.classList.add('on');
-  WE.accent = color;
-  renderWidget();
-}
-
-
-/* ══════════════════════════════════════════════════════
-   WIDGET RENDERER
-══════════════════════════════════════════════════════ */
-function renderWidget() {
-  const card = document.getElementById('widget-card');
-  if (!card) return;
-
-  // 1. 인라인 스타일 완전 초기화
-  card.removeAttribute('style');
-
-  // 2. 스타일 클래스 적용
-  card.className = 'widget-card ' + (STYLE_CLASS[WE.style] || 'ws-glass');
-
-  // 3. CSS 변수 주입
-  card.style.setProperty('--accent',        WE.accent);
-  card.style.setProperty('--accent-alpha',  hexAlpha(WE.accent, 0.15));
-  card.style.setProperty('--accent-border', hexAlpha(WE.accent, 0.35));
-  card.style.setProperty('--accent-text',   darkenColor(WE.accent));
-
-  // 4. gradient 스타일은 프리셋 기반으로 배경 직접 주입
-  if (WE.style === 'gradient') {
-    const preset = GRADIENT_PRESETS[WE.gradient] || GRADIENT_PRESETS.candy;
-    card.style.background = `linear-gradient(145deg, ${preset.from} 0%, ${preset.mid} 50%, ${preset.to} 100%)`;
-    card.style.boxShadow  = `0 16px 48px ${hexAlpha(preset.from, 0.4)}`;
-  }
-
-  // 5. 블록 순서대로 HTML 조합
-  card.innerHTML = WE.blocks.map(b => renderBlockHTML(b)).join('');
-
-  updateCode();
-}
-
-function renderBlockHTML(b) {
-  const d = b.data;
-  const acc = WE.accent;
-
-  switch (b.type) {
-
-    case 'avatar':
-      let content = d.emoji || 'fluent:person';
-      if (content.startsWith('fluent:')) {
-        const iconName = content.replace('fluent:','');
-        content = `<img src="${getFluentIconSVG(iconName, 48)}" style="width:48px; height:48px; object-fit:contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));" alt="${iconName}" onerror="this.style.display='none'">`;
-      }
-      return `<div class="wb-avatar" style="background: ${hexAlpha(acc, 0.1)}; border-color: ${hexAlpha(acc, 0.2)};">${content}</div>`;
-
-    case 'name':
-      return `
-        <div class="wb-name-block">
-          ${d.name  ? `<div class="wb-name">${d.name}</div>` : ''}
-          ${d.role  ? `<div class="wb-role">${d.role}</div>` : ''}
-          ${d.handle? `<div class="wb-handle">${d.handle}</div>` : ''}
-        </div>`;
-
-    case 'stats':
-      return `
-        <div class="wb-stats">
-          ${d.items.map(item => `
-            <div class="wb-stat">
-              <div class="wb-stat-val" style="color:${acc}">${item.val}</div>
-              <div class="wb-stat-lbl">${item.label}</div>
-            </div>
-          `).join('')}
-        </div>`;
-
-    case 'streak':
-      return `
-        <div class="wb-streak">
-          <div class="wb-streak-num" style="color:${acc}">${d.current || '42'}</div>
-          <div class="wb-streak-lbl">Day Streak 🔥</div>
-          <div class="wb-streak-sub">
-            <div class="wb-streak-item">
-              <span class="wb-streak-item-val">${d.longest || '87'}</span>
-              <span class="wb-streak-item-key">Longest</span>
-            </div>
-            <div class="wb-streak-item">
-              <span class="wb-streak-item-val">${d.total || '1,247'}</span>
-              <span class="wb-streak-item-key">Total</span>
-            </div>
-          </div>
-        </div>`;
-
-    case 'links':
-      return `
-        <div class="wb-links">
-          ${(d.items || []).map(item => {
-            const meta = LINK_META[item.type] || { label: item.type, color: acc, bg: hexAlpha(acc, 0.08) };
-            return `<a class="wb-link-btn" href="${item.url || '#'}" target="_blank"
-                       style="background:${meta.bg};border-color:${meta.color}22;color:${meta.color}">
-                      ${meta.label}
-                    </a>`;
-          }).join('')}
-        </div>`;
-
-    case 'bio':
-      return `<div class="wb-bio">${d.text || ''}</div>`;
-
-    case 'divider':
-      return `<div class="wb-divider" style="background:${hexAlpha(acc, 0.2)}"></div>`;
-
-    case 'trophy': {
-      const user = d.username || 'octocat';
-      const theme = d.theme || 'flat';
-      const url = `https://github-profile-trophy.vercel.app/?username=${user}&theme=${theme}&no-frame=true&row=1&column=6`;
-      return `
-        <div class="wb-external-block">
-          ${d.username
-            ? `<img src="${url}" alt="GitHub Trophy" style="max-width:100%;border-radius:8px;" loading="lazy">`
-            : `<div class="wb-ext-placeholder">GitHub 사용자명을 입력하면 트로피가 표시됩니다</div>`
-          }
-        </div>`;
-    }
-
-    case 'snake': {
-      const user = d.username || '';
-      const dark = d.colorScheme === 'github-dark';
-      const url = `https://raw.githubusercontent.com/${user}/${user}/output/github-contribution-grid-snake${dark?'-dark':''}.svg`;
-      return `
-        <div class="wb-external-block">
-          ${d.username
-            ? `<img src="${url}" alt="Snake Game" style="max-width:100%;border-radius:8px;" loading="lazy">`
-            : `<div class="wb-ext-placeholder">GitHub 사용자명을 입력하면 스네이크 게임이 표시됩니다</div>`
-          }
-        </div>`;
-    }
-
-    case 'hits': {
-      const user = d.username || '';
-      const repo = d.repo || user;
-      const url = `https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fgithub.com%2F${user}%2F${repo}&count_bg=%2334A853&title_bg=%23555555&icon=&icon_color=%23E7E7E7&title=hits&edge_flat=false`;
-      return `
-        <div class="wb-external-block">
-          ${d.username
-            ? `<img src="${url}" alt="Hits" style="border-radius:4px;" loading="lazy">`
-            : `<div class="wb-ext-placeholder">GitHub 사용자명을 입력하면 카운터가 표시됩니다</div>`
-          }
-        </div>`;
-    }
-
-    case 'coffee': {
-      const cups = parseInt(d.cups) || 2;
-      const max  = parseInt(d.maxCups) || 4;
-      const iconName = (d.drinkEmoji || 'fluent:drink-coffee').replace('fluent:', '');
-      const imgTag = `<img src="${getFluentIconSVG(iconName, 32)}" style="width:32px; height:32px; object-fit:contain;">`;
-      
-      const icons = Array.from({length: max}, (_, i) =>
-        `<div style="opacity:${i < cups ? 1 : 0.15}; transition:opacity .2s; width:32px; height:32px;">${imgTag}</div>`
-      ).join('');
-      
-      return `
-        <div class="wb-coffee">
-          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">${icons}</div>
-          <div style="font-size:12px; font-weight:700; color:${acc}; margin-top:10px; text-align:center; letter-spacing:0.5px;">${cups} / ${max} DONE</div>
-        </div>`;
-    }
-
-    case 'banner': {
-      const text = d.text || 'Hi! Welcome!';
-      const type = d.bannerType || 'wave';
-      const color = (d.color || 'ED93B1').replace('#','');
-      const height = d.height || '160';
-      const url = `https://capsule-render.vercel.app/api?type=${type}&color=${color}&height=${height}&section=header&text=${encodeURIComponent(text)}&fontSize=40&fontColor=ffffff&animation=fadeIn`;
-      return `
-        <div class="wb-external-block">
-          <img src="${url}" alt="Banner" style="max-width:100%;border-radius:8px;" loading="lazy">
-        </div>`;
-    }
-
-    case 'typing': {
-      const lines = encodeURIComponent((d.lines || "I'm a Developer").replace(/;/g, ';'));
-      const color = (d.color || '4285F4').replace('#','');
-      const size  = d.size || '22';
-      const url = `https://readme-typing-svg.demolab.com?font=Fira+Code&size=${size}&pause=1000&color=${color}&width=435&lines=${lines}`;
-      return `
-        <div class="wb-external-block">
-          <img src="${url}" alt="Typing SVG" style="max-width:100%;border-radius:4px;" loading="lazy">
-        </div>`;
-    }
-
-    case 'badge': {
-      const type = d.type || 'tech';
-      let badgeHTML = '';
-      if (type === 'tech') {
-        badgeHTML = (d.techs || []).map(tech => {
-          const bg     = hexAlpha(acc, 0.15);
-          const border = hexAlpha(acc, 0.35);
-          const color  = darkenColor(acc, 0.6);
-          return `<span class="wb-badge" style="background:${bg};border:1px solid ${border};color:${color}">${tech}</span>`;
-        }).join('');
-      } else if (type === 'mbti') {
-        const color = IDENTITY_MBTI_COLORS[d.mbti || 'ENFP'] || '#00C9A7';
-        badgeHTML = `<span class="wb-badge" style="background:${hexAlpha(color,0.15)};border:1px solid ${hexAlpha(color,0.35)};color:${color}">${d.mbti || 'ENFP'}</span>`;
-      } else if (type === 'status') {
-        const color = d.statusColor || '#34A853';
-        badgeHTML = `<span class="wb-badge" style="background:${hexAlpha(color,0.15)};border:1px solid ${hexAlpha(color,0.35)};color:${color}">${d.statusEmoji||'🟢'} ${d.statusMsg||'Coding'}</span>`;
-      } else if (type === 'role') {
-        const color = d.roleColor || '#4285F4';
-        badgeHTML = `<span class="wb-badge" style="background:${hexAlpha(color,0.15)};border:1px solid ${hexAlpha(color,0.35)};color:${color}">${d.roleIcon||'🌐'} ${d.roleMsg||'Frontend Dev'}</span>`;
-      } else if (type === 'vibe') {
-        const color = d.vibeColor || '#1a1a2e';
-        badgeHTML = `<span class="wb-badge" style="background:${hexAlpha(color,0.15)};border:1px solid ${hexAlpha(color,0.35)};color:${color}">${d.vibeEmoji||'🦉'} ${d.vibeMsg||'Night Owl'}</span>`;
-      }
-      return `<div class="wb-badges">${badgeHTML}</div>`;
+  function addBlock(type) {
+    WE.blocks.push({ id: uid(), type, data: DEFAULTS[type] ? DEFAULTS[type]() : {}, collapsed: false });
+    renderBlockList();
+    updatePreview();
+    if (window.innerWidth <= 980) {
+      const el = document.querySelector('.block-item:last-child');
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
   }
-}
-
-/* ── 링크 메타 ───────────────────────────────────────── */
-const LINK_META = {
-  github:    { label: 'GitHub',    color: '#181717', bg: '#f0f0f0' },
-  blog:      { label: '블로그',    color: '#20c997', bg: '#e8fdf5' },
-  email:     { label: 'Email',     color: '#EA4335', bg: '#fde8e6' },
-  linkedin:  { label: 'LinkedIn',  color: '#0A66C2', bg: '#e7f0fa' },
-  twitter:   { label: 'X / Twitter', color: '#000', bg: '#f0f0f0' },
-  instagram: { label: 'Instagram', color: '#E1306C', bg: '#fde8f0' },
-  youtube:   { label: 'YouTube',   color: '#FF0000', bg: '#ffe8e8' },
-  discord:   { label: 'Discord',   color: '#5865F2', bg: '#eef0fe' },
-  notion:    { label: 'Notion',    color: '#000',    bg: '#f5f5f5' },
-  portfolio: { label: 'Portfolio', color: '#4285F4', bg: '#e8f0fe' },
-};
-
-/* ── 유틸 ────────────────────────────────────────────── */
-function hexAlpha(hex, alpha) {
-  const r = parseInt(hex.slice(1,3),16);
-  const g = parseInt(hex.slice(3,5),16);
-  const b = parseInt(hex.slice(5,7),16);
-  if (isNaN(r)) return `rgba(66,133,244,${alpha})`;
-  return `rgba(${r},${g},${b},${alpha})`;
-}
-
-// 배지 텍스트용 — 밝은 색은 어둡게, 어두운 색은 그대로
-function darkenColor(hex, factor = 0.6) {
-  const r = parseInt(hex.slice(1,3),16);
-  const g = parseInt(hex.slice(3,5),16);
-  const b = parseInt(hex.slice(5,7),16);
-  if (isNaN(r)) return hex;
-  const brightness = (r * 299 + g * 587 + b * 114) / 255000;
-  if (brightness > 0.65) {
-    return `rgb(${Math.round(r*0.45)},${Math.round(g*0.45)},${Math.round(b*0.45)})`;
+  function removeBlock(id) { WE.blocks = WE.blocks.filter(b => b.id !== id); renderBlockList(); updatePreview(); }
+  function moveBlock(id, dir) {
+    const i = WE.blocks.findIndex(b => b.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= WE.blocks.length) return;
+    const tmp = WE.blocks[i]; WE.blocks[i] = WE.blocks[j]; WE.blocks[j] = tmp;
+    renderBlockList(); updatePreview();
   }
-  return hex;
-}
+  function toggleBlock(id) {
+    const b = WE.blocks.find(x => x.id === id);
+    if (b) b.collapsed = !b.collapsed;
+    renderBlockList();
+  }
+  function setData(id, key, val) {
+    const b = WE.blocks.find(x => x.id === id);
+    if (!b) return;
+    b.data[key] = val;
+    updatePreview();
+  }
+  function setItem(id, i, key, val) {
+    const b = WE.blocks.find(x => x.id === id);
+    if (b && b.data.items && b.data.items[i]) { b.data.items[i][key] = val; updatePreview(); }
+  }
+  function addStatItem(id) {
+    const b = WE.blocks.find(x => x.id === id);
+    if (b) { b.data.items.push({ label: 'Label', val: '0' }); renderBlockList(); updatePreview(); }
+  }
+  function removeStatItem(id, i) {
+    const b = WE.blocks.find(x => x.id === id);
+    if (b) { b.data.items.splice(i, 1); renderBlockList(); updatePreview(); }
+  }
+  function addLinkItem(id) {
+    const b = WE.blocks.find(x => x.id === id);
+    if (b) { b.data.items.push({ type: 'github', url: '' }); renderBlockList(); updatePreview(); }
+  }
+  function removeLinkItem(id, i) {
+    const b = WE.blocks.find(x => x.id === id);
+    if (b) { b.data.items.splice(i, 1); renderBlockList(); updatePreview(); }
+  }
+  function addTech(e, id, input) {
+    if (e.key !== 'Enter' && e.key !== ',') return;
+    e.preventDefault();
+    const val = input.value.trim().replace(/[,;:|]/g, ' ');
+    if (!val) return;
+    const b = WE.blocks.find(x => x.id === id);
+    if (b) { if (!b.data.techs) b.data.techs = []; if (b.data.techs.length < 14) b.data.techs.push(val); input.value = ''; renderBlockList(); updatePreview(); }
+  }
+  function removeTech(id, i) {
+    const b = WE.blocks.find(x => x.id === id);
+    if (b && b.data.techs) { b.data.techs.splice(i, 1); renderBlockList(); updatePreview(); }
+  }
+  function applyPresetBadge(id, field, idx) {
+    const b = WE.blocks.find(x => x.id === id);
+    if (!b) return;
+    if (field === 'status') { const p = STATUS_PRESETS[+idx]; if (p) { b.data.statusEmoji = p[0]; b.data.statusMsg = p[1]; b.data.statusColor = p[2]; } }
+    if (field === 'role') { const p = ROLE_PRESETS[+idx]; if (p) { b.data.roleIcon = p[0]; b.data.roleMsg = p[1]; b.data.roleColor = p[2]; } }
+    if (field === 'vibe') { const p = VIBE_PRESETS[+idx]; if (p) { b.data.vibeEmoji = p[0]; b.data.vibeMsg = p[1]; b.data.vibeColor = p[2]; } }
+    renderBlockList(); updatePreview();
+  }
+  function setBadgeType(id, type) {
+    const b = WE.blocks.find(x => x.id === id);
+    if (!b) return;
+    b.data.type = type;
+    renderBlockList(); updatePreview();
+  }
+  function applyAccentFromBadge(id) {
+    const b = WE.blocks.find(x => x.id === id);
+    if (b && b.data.accentHex) { WE.accent = b.data.accentHex.toUpperCase(); renderStyleUI(); updatePreview(); }
+  }
 
+  /* ── block field forms ──────────────────────────────── */
+  function field(labelKey, inner) { return `<div class="field-row"><label class="field-label">${esc(tr(labelKey))}</label>${inner}</div>`; }
+  function input(id, key, val, ph, phKey) {
+    return `<input class="field-input" value="${esc(val == null ? '' : val)}" placeholder="${esc(phKey ? tr(phKey) : (ph || ''))}" oninput="weSet('${id}','${key}',this.value)">`;
+  }
 
-/* ══════════════════════════════════════════════════════
-   DRAG & DROP (블록 순서 변경)
-══════════════════════════════════════════════════════ */
-function initDrag() {
-  const list = document.getElementById('block-list');
-  if (!list) return;
-  let dragging = null;
-
-  list.querySelectorAll('.block-item').forEach(item => {
-    item.setAttribute('draggable', true);
-
-    item.addEventListener('dragstart', e => {
-      dragging = item;
-      item.classList.add('dragging');
-      e.dataTransfer.effectAllowed = 'move';
-    });
-    item.addEventListener('dragend', () => {
-      item.classList.remove('dragging');
-      dragging = null;
-      // 순서 동기화
-      const newOrder = [...list.querySelectorAll('.block-item')].map(el => el.dataset.id);
-      WE.blocks.sort((a, b) => newOrder.indexOf(a.id) - newOrder.indexOf(b.id));
-      renderWidget();
-    });
-    item.addEventListener('dragover', e => {
-      e.preventDefault();
-      if (!dragging || dragging === item) return;
-      const rect = item.getBoundingClientRect();
-      const mid  = rect.top + rect.height / 2;
-      if (e.clientY < mid) list.insertBefore(dragging, item);
-      else list.insertBefore(dragging, item.nextSibling);
-    });
-  });
-}
-
-/* ══════════════════════════════════════════════════════
-   CODE STRIP — API URL 생성
-══════════════════════════════════════════════════════ */
-function updateCode() {
-  const pre = document.getElementById('code-pre');
-  if (!pre) return;
-  const tab = document.querySelector('.ctab.on');
-  const fmt = tab ? tab.dataset.fmt : 'md';
-  pre.textContent = generateCode(fmt);
-}
-
-function buildAPIUrl() {
-  const base   = window.location.origin + '/api/widget';
-  const params = new URLSearchParams();
-
-  params.set('style',  WE.style);
-  params.set('accent', WE.accent.replace('#', ''));
-  if (WE.gradient && WE.style === 'gradient') params.set('grad', WE.gradient);
-
-  // 블록별 파라미터 추출
-  WE.blocks.forEach(b => {
+  function fieldsHtml(b) {
     const d = b.data;
     switch (b.type) {
-      case 'avatar':
-        if (d.emoji) params.set('emoji', d.emoji);
-        break;
+      case 'avatar': {
+        const cur = d.emoji || '🧑‍💻';
+        return `<div class="field-row"><label class="field-label">${esc(tr('b.f.emoji'))}</label>
+          <div class="field-item-row"><input class="field-input" value="${esc(cur)}" placeholder="${esc(tr('b.f.avatarPh'))}" oninput="weSet('${b.id}','emoji',this.value)">
+          <button class="btn-icon-sm" onclick="wePickEmoji('${b.id}')" title="${esc(tr('b.pickEmoji'))}">🎲</button></div>
+          <div class="emoji-grid">${EMOJIS.map(e => `<button class="emoji-opt ${cur === e ? 'on' : ''}" onclick="weSetEmoji('${b.id}','${e}')">${e}</button>`).join('')}</div>
+        </div>`;
+      }
       case 'name':
-        if (d.username) params.set('username', d.username);
-        if (d.name)     params.set('name',     d.name);
-        if (d.role)     params.set('role',     d.role);
-        if (d.handle)   params.set('handle',   d.handle);
-        break;
+        return field('b.f.name', input(b.id, 'name', d.name, 'Your Name')) +
+          field('b.f.role', input(b.id, 'role', d.role, 'Developer / Designer')) +
+          field('b.f.handle', input(b.id, 'handle', d.handle, '@yourhandle'));
       case 'bio':
-        if (d.text) params.set('bio', d.text);
-        break;
+        return `<div class="field-row"><label class="field-label">${esc(tr('b.f.bio'))}</label>
+          <textarea class="field-input" rows="2" placeholder="${esc(tr('b.f.bio'))}" oninput="weSet('${b.id}','text',this.value)">${esc(d.text || '')}</textarea></div>`;
       case 'stats':
-        if (d.items && d.items.length > 0) {
-          params.set('stats', d.items.map(s => `${s.label}:${s.val}`).join(','));
-        }
-        break;
-      case 'badge':
-        if (d.type === 'tech' && d.techs && d.techs.length > 0) {
-          params.set('badges', d.techs.join(','));
-        }
-        break;
+        return (d.items || []).map((it, i) => `<div class="field-item-row">
+            <input class="field-input" value="${esc(it.label)}" placeholder="${esc(tr('b.f.label'))}" oninput="weSetItem('${b.id}',${i},'label',this.value)">
+            <input class="field-input" value="${esc(it.val)}" placeholder="${esc(tr('b.f.value'))}" oninput="weSetItem('${b.id}',${i},'val',this.value)">
+            <button class="btn-icon-sm" onclick="weRemoveStat('${b.id}',${i})" aria-label="remove">✕</button>
+          </div>`).join('') +
+          `<button class="btn-add-row" onclick="weAddStat('${b.id}')">${esc(tr('b.f.addItem'))}</button>`;
       case 'streak':
-        params.set('streak', `${d.current || 0}:${d.longest || 0}:${d.total || 0}`);
-        break;
+        return field('b.f.current', input(b.id, 'current', d.current, '42')) +
+          field('b.f.longest', input(b.id, 'longest', d.longest, '87')) +
+          field('b.f.total', input(b.id, 'total', d.total, '1,247'));
       case 'links':
-        if (d.items && d.items.length > 0) {
-          const linkStr = d.items
-            .filter(l => l.url)
-            .map(l => `${l.type}:${l.url}`)
-            .join(',');
-          if (linkStr) params.set('links', linkStr);
-        }
-        break;
-    }
-  });
-
-  return `${base}?${params.toString()}`;
-}
-
-function generateCode(fmt) {
-  const nameBlock = WE.blocks.find(b => b.type === 'name');
-  const altText   = nameBlock?.data?.name || 'GitGloss Widget';
-
-  // 외부 서비스 블록이 있으면 각각 별도 URL로 생성
-  const lines = [];
-
-  WE.blocks.forEach(b => {
-    const d = b.data;
-    switch (b.type) {
-      case 'trophy': {
-        if (!d.username) break;
-        const url = `https://github-profile-trophy.vercel.app/?username=${d.username}&theme=${d.theme||'flat'}&no-frame=true&row=1&column=6`;
-        lines.push(fmt === 'html'
-          ? `<img src="${url}" alt="GitHub Trophy" />`
-          : `![GitHub Trophy](${url})`);
-        break;
-      }
-      case 'snake': {
-        if (!d.username) break;
-        const dark = d.colorScheme === 'github-dark';
-        const url = `https://raw.githubusercontent.com/${d.username}/${d.username}/output/github-contribution-grid-snake${dark?'-dark':''}.svg`;
-        lines.push(fmt === 'html'
-          ? `<img src="${url}" alt="Snake Game" />`
-          : `![Snake Game](${url})`);
-        break;
-      }
-      case 'hits': {
-        if (!d.username) break;
-        const repo = d.repo || d.username;
-        const url = `https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fgithub.com%2F${d.username}%2F${repo}&count_bg=%2334A853&title_bg=%23555555&title=hits&edge_flat=false`;
-        lines.push(fmt === 'html'
-          ? `<img src="${url}" alt="Hits" />`
-          : `![Hits](${url})`);
-        break;
-      }
+        return (d.items || []).map((it, i) => `<div class="field-item-row">
+            <select class="field-select" style="flex:0 0 122px" onchange="weSetItem('${b.id}',${i},'type',this.value)">
+              ${LINK_TYPES.map(t => `<option value="${t}" ${it.type === t ? 'selected' : ''}>${LINK_LABEL[t]}</option>`).join('')}
+            </select>
+            <input class="field-input" value="${esc(it.url || '')}" placeholder="${esc(tr('b.f.url'))}" oninput="weSetItem('${b.id}',${i},'url',this.value)">
+            <button class="btn-icon-sm" onclick="weRemoveLink('${b.id}',${i})" aria-label="remove">✕</button>
+          </div>`).join('') +
+          `<button class="btn-add-row" onclick="weAddLink('${b.id}')">${esc(tr('b.f.addLink'))}</button>`;
+      case 'divider':
+        return `<p class="hint">${esc(tr('b.blk.divider'))}</p>`;
       case 'banner': {
-        const text  = d.text || 'Hi! Welcome!';
-        const type  = d.bannerType || 'wave';
-        const color = (d.color || 'ED93B1').replace('#','');
-        const h     = d.height || '160';
-        const url = `https://capsule-render.vercel.app/api?type=${type}&color=${color}&height=${h}&section=header&text=${encodeURIComponent(text)}&fontSize=40&fontColor=ffffff&animation=fadeIn`;
-        lines.push(fmt === 'html'
-          ? `<img src="${url}" alt="Banner" style="width:100%;" />`
-          : `![Banner](${url})`);
-        break;
+        const types = ['wave', 'slice', 'egg', 'cylinder', 'shark'];
+        return field('b.f.bannerText', input(b.id, 'text', d.text, 'Hi! Welcome!')) +
+          `<div class="field-row"><label class="field-label">${esc(tr('b.f.bannerType'))}</label>
+            <select class="field-select" onchange="weSet('${b.id}','bannerType',this.value)">${types.map(t => `<option value="${t}" ${(d.bannerType || 'wave') === t ? 'selected' : ''}>${esc(tr('b.banner.' + t))}</option>`).join('')}</select></div>` +
+          field('b.f.bannerColor', input(b.id, 'color', d.color, 'ED93B1')) +
+          field('b.f.height', input(b.id, 'height', d.height, '160'));
       }
-      case 'typing': {
-        const linesStr = encodeURIComponent((d.lines || "I'm a Developer").replace(/;/g, ';'));
-        const color = (d.color || '4285F4').replace('#','');
-        const size  = d.size || '22';
-        const url = `https://readme-typing-svg.demolab.com?font=Fira+Code&size=${size}&pause=1000&color=${color}&width=435&lines=${linesStr}`;
-        lines.push(fmt === 'html'
-          ? `<img src="${url}" alt="Typing SVG" />`
-          : `![Typing SVG](${url})`);
-        break;
-      }
-      case 'badge': {
-        const type = d.type || 'tech';
-        let url = '';
-        if (type === 'tech' && d.techs && d.techs.length > 0) {
-          lines.push(d.techs.map(t => fmt === 'html' ? `<code>${t}</code>` : `\`${t}\``).join(' '));
-        } else if (type === 'mbti') {
-          const color = (IDENTITY_MBTI_COLORS[d.mbti || 'ENFP'] || '#00C9A7').replace('#','');
-          url = `https://img.shields.io/badge/MBTI-${d.mbti||'ENFP'}-${color}.svg?style=flat-square&logoColor=white`;
-          lines.push(fmt === 'html' ? `<img src="${url}" alt="MBTI ${d.mbti||'ENFP'}" />` : `![MBTI ${d.mbti||'ENFP'}](${url})`);
-        } else if (type === 'status') {
-          const color = (d.statusColor || '#34A853').replace('#','');
-          url = `https://img.shields.io/badge/${encodeURIComponent((d.statusEmoji||'🟢') + ' ' + (d.statusMsg||'Coding'))}-${color}.svg?style=flat-square&labelColor=555555`;
-          lines.push(fmt === 'html' ? `<img src="${url}" alt="Status" />` : `![Status](${url})`);
-        } else if (type === 'role') {
-          const color = (d.roleColor || '#4285F4').replace('#','');
-          url = `https://img.shields.io/badge/${encodeURIComponent((d.roleIcon||'🌐') + ' ' + (d.roleMsg||'Frontend Dev'))}-${color}.svg?style=flat-square&labelColor=555555`;
-          lines.push(fmt === 'html' ? `<img src="${url}" alt="Role" />` : `![Role](${url})`);
-        } else if (type === 'vibe') {
-          const color = (d.vibeColor || '#1a1a2e').replace('#','');
-          url = `https://img.shields.io/badge/${encodeURIComponent((d.vibeEmoji||'🦉') + ' ' + (d.vibeMsg||'Night Owl'))}-${color}.svg?style=flat-square&labelColor=555555`;
-          lines.push(fmt === 'html' ? `<img src="${url}" alt="Vibe" />` : `![Vibe](${url})`);
+      case 'typing':
+        return field('b.f.typingLines', input(b.id, 'lines', d.lines, "I'm a Developer;I love Open Source")) +
+          field('b.f.fontColor', input(b.id, 'color', d.color, '61DAFB')) +
+          field('b.f.fontSize', input(b.id, 'size', d.size, '22'));
+      case 'hits':
+        return field('b.f.username', input(b.id, 'username', d.username, 'octocat')) +
+          field('b.f.repo', input(b.id, 'repo', d.repo, 'octocat')) +
+          field('b.f.count', input(b.id, 'count', d.count, '1,247'));
+      case 'trophy':
+        return field('b.f.username', input(b.id, 'username', d.username, 'octocat'));
+      case 'snake':
+        return field('b.f.username', input(b.id, 'username', d.username, 'octocat')) +
+          `<div class="field-row"><label class="field-label">${esc(tr('b.f.color'))}</label>
+            <select class="field-select" onchange="weSet('${b.id}','dark',this.value==='dark')">
+              <option value="light" ${!d.dark ? 'selected' : ''}>Light</option><option value="dark" ${d.dark ? 'selected' : ''}>Dark</option>
+            </select></div>`;
+      case 'coffee':
+        return field('b.f.cups', input(b.id, 'cups', d.cups, '2')) +
+          field('b.f.maxCups', input(b.id, 'maxCups', d.maxCups, '4')) +
+          `<div class="field-row"><label class="field-label">${esc(tr('b.f.drink'))}</label>
+            <select class="field-select" onchange="weSet('${b.id}','drinkEmoji',this.value)">
+              ${[['☕', 'Coffee'], ['🍺', 'Beer'], ['🍷', 'Wine'], ['🍹', 'Cocktail']].map(([e, n]) => `<option value="${e}" ${(d.drinkEmoji || '☕') === e ? 'selected' : ''}>${e} ${n}</option>`).join('')}
+            </select></div>`;
+      case 'badge': return badgeFields(b);
+      default: return '';
+    }
+  }
+
+  function badgeFields(b) {
+    const d = b.data;
+    const type = d.type || 'tech';
+    let sub = '';
+    if (type === 'tech') {
+      sub = `<div class="tag-wrap">${(d.techs || []).map((t, i) => `<span class="tag">${esc(t)}<button onclick="weRemoveTech('${b.id}',${i})" aria-label="remove">×</button></span>`).join('')}</div>
+        <input class="field-input" placeholder="${esc(tr('b.f.techAdd'))}" onkeydown="weAddTech(event,'${b.id}',this)">`;
+    } else if (type === 'mbti') {
+      sub = `<div class="field-row"><label class="field-label">${esc(tr('b.f.mbti'))}</label>
+        <select class="field-select" onchange="weSet('${b.id}','mbti',this.value)">${Object.keys(MBTI).map(m => `<option value="${m}" ${(d.mbti || 'ENFP') === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div>`;
+    } else if (type === 'status') {
+      sub = badgePresetRow(b.id, 'status', STATUS_PRESETS) +
+        field('b.f.emoji', `<input class="field-input" value="${esc(d.statusEmoji || '🟢')}" oninput="weSet('${b.id}','statusEmoji',this.value)">`) +
+        field('b.f.msg', input(b.id, 'statusMsg', d.statusMsg, 'Coding')) +
+        field('b.f.color', `<input type="color" class="field-color" value="${esc(d.statusColor || '#34a853')}" oninput="weSet('${b.id}','statusColor',this.value)">`);
+    } else if (type === 'role') {
+      sub = badgePresetRow(b.id, 'role', ROLE_PRESETS) +
+        field('b.f.emoji', `<input class="field-input" value="${esc(d.roleIcon || '🌐')}" oninput="weSet('${b.id}','roleIcon',this.value)">`) +
+        field('b.f.msg', input(b.id, 'roleMsg', d.roleMsg, 'Frontend Dev')) +
+        field('b.f.color', `<input type="color" class="field-color" value="${esc(d.roleColor || '#4285f4')}" oninput="weSet('${b.id}','roleColor',this.value)">`);
+    } else if (type === 'vibe') {
+      sub = badgePresetRow(b.id, 'vibe', VIBE_PRESETS) +
+        field('b.f.emoji', `<input class="field-input" value="${esc(d.vibeEmoji || '🦉')}" oninput="weSet('${b.id}','vibeEmoji',this.value)">`) +
+        field('b.f.msg', input(b.id, 'vibeMsg', d.vibeMsg, 'Night Owl')) +
+        field('b.f.color', `<input type="color" class="field-color" value="${esc(d.vibeColor || '#1a1a2e')}" oninput="weSet('${b.id}','vibeColor',this.value)">`);
+    }
+    return `<div class="field-row"><label class="field-label">${esc(tr('b.f.badgeType'))}</label>
+        <select class="field-select" onchange="weBadgeType('${b.id}',this.value)">${BADGE_TYPES.map(t => `<option value="${t}" ${type === t ? 'selected' : ''}>${esc(tr('b.btype.' + t))}</option>`).join('')}</select></div>${sub}`;
+  }
+  function badgePresetRow(id, field, list) {
+    return `<div class="field-row"><label class="field-label">Presets</label><div class="tag-wrap">${list.map((p, i) => `<button type="button" class="btn-add-row" style="min-height:36px;padding:0 10px;border-style:solid;white-space:nowrap" onclick="wePresetBadge('${id}','${field}',${i})">${p[0]} ${esc(p[1])}</button>`).join('')}</div></div>`;
+  }
+
+  function renderBlockList() {
+    const list = $('#block-list');
+    if (!list) return;
+    if (!WE.blocks.length) {
+      list.innerHTML = `<div class="gal-empty" style="padding:22px 14px;font-size:13px">＋</div>`;
+      return;
+    }
+    list.innerHTML = WE.blocks.map((b, i) => `
+      <div class="block-item" data-id="${b.id}" data-type="${b.type}">
+        <div class="block-item-head">
+          <span class="block-item-icon">${BLOCK_ICON[b.type] || '▪'}</span>
+          <span class="block-item-label">${esc(tr(BLOCK_LABEL_KEY[b.type] || b.type))}</span>
+          <button class="block-move" onclick="weMove('${b.id}',-1)" ${i === 0 ? 'disabled' : ''} aria-label="up">↑</button>
+          <button class="block-move" onclick="weMove('${b.id}',1)" ${i === WE.blocks.length - 1 ? 'disabled' : ''} aria-label="down">↓</button>
+          <button class="block-toggle-btn" onclick="weToggle('${b.id}')" aria-label="toggle">${b.collapsed ? '▸' : '▾'}</button>
+          <button class="block-remove" onclick="weRemove('${b.id}')" aria-label="remove">✕</button>
+        </div>
+        <div class="block-fields ${b.collapsed ? 'hidden' : ''}">${b.collapsed ? '' : fieldsHtml(b)}</div>
+      </div>`).join('');
+  }
+
+  /* ── query build (state → /api/widget params) ────────── */
+  const clean = (s, max) => String(s == null ? '' : s).replace(/[,;:|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 120);
+
+  function buildParams() {
+    const p = new URLSearchParams();
+    if (WE.useTheme && WE.theme) p.set('theme', WE.theme);
+    else {
+      p.set('style', WE.style);
+      if (WE.style === 'gradient') p.set('grad', WE.grad);
+    }
+    p.set('accent', String(WE.accent).replace('#', '').toLowerCase());
+    if (!WE.credit) p.set('credit', '0');
+
+    const order = [];
+    let hasBanner = false;
+    for (const b of WE.blocks) {
+      const d = b.data;
+      switch (b.type) {
+        case 'avatar': order.push('avatar'); p.set('emoji', (d.emoji || '🧑‍💻').slice(0, 16)); break;
+        case 'name': order.push('name'); p.set('name', clean(d.name, 64)); if (d.role) p.set('role', clean(d.role, 80)); if (d.handle) p.set('handle', clean(d.handle, 40)); break;
+        case 'bio': order.push('bio'); p.set('bio', clean(d.text, 240)); break;
+        case 'stats': {
+          order.push('stats');
+          const items = (d.items || []).slice(0, 4).map(it => `${clean(it.label, 20) || 'Stat'}:${clean(it.val, 12) || '0'}`);
+          if (items.length) p.set('stats', items.join(',')); else order.pop();
+          break;
         }
-        break;
+        case 'streak': order.push('streak'); p.set('streak', `${clean(d.current, 10) || '0'}:${clean(d.longest, 10) || '0'}:${clean(d.total, 12) || '0'}`); break;
+        case 'badge': {
+          const t = d.type || 'tech';
+          if (t === 'tech') {
+            const techs = (d.techs || []).map(x => clean(x, 24)).filter(Boolean).slice(0, 14);
+            if (techs.length) { order.push('badge'); p.append('b', 'tech:' + techs.join(';')); }
+          } else if (t === 'mbti') {
+            order.push('badge'); p.append('b', 'mbti:' + (d.mbti || 'ENFP'));
+          } else if (t === 'status') {
+            order.push('badge'); p.append('b', `status:${(d.statusEmoji || '🟢').slice(0, 6)};${clean(d.statusMsg, 32) || 'Coding'};${d.statusColor || '#34a853'}`);
+          } else if (t === 'role') {
+            order.push('badge'); p.append('b', `role:${(d.roleIcon || '🌐').slice(0, 6)};${clean(d.roleMsg, 32) || 'Developer'};${d.roleColor || '#4285f4'}`);
+          } else if (t === 'vibe') {
+            order.push('badge'); p.append('b', `vibe:${(d.vibeEmoji || '🦉').slice(0, 6)};${clean(d.vibeMsg, 32) || 'Night Owl'};${d.vibeColor || '#1a1a2e'}`);
+          }
+          break;
+        }
+        case 'links': {
+          order.push('links');
+          const items = (d.items || []).map(it => `${it.type}:${String(it.url || '').trim().replace(/\s/g, '%20').slice(0, 220)}`);
+          if (items.length) p.set('links', items.join(',')); else order.pop();
+          break;
+        }
+        case 'divider': order.push('divider'); p.set('d', '1'); break;
+        case 'banner': {
+          order.push('banner'); hasBanner = true;
+          p.set('banner', `${d.bannerType || 'wave'};${(d.color || 'ED93B1').replace('#', '')};${clean(d.text, 60) || 'Welcome'};${parseInt(d.height, 10) || 160}`);
+          break;
+        }
+        case 'typing': order.push('typing'); p.set('typing', `${String(d.lines || "I'm a Developer").replace(/;/g, '|').replace(/[|]{3,}/g, '|').slice(0, 220)};${(d.color || '61DAFB').replace('#', '')};${parseInt(d.size, 10) || 22}`); break;
+        case 'hits': order.push('hits'); p.set('hits', `${clean(d.username, 40)};${clean(d.repo, 40)};${clean(d.count, 12) || '1,247'}`); break;
+        case 'trophy': order.push('trophy'); p.set('trophy', clean(d.username, 39)); break;
+        case 'snake': order.push('snake'); p.set('snake', `${clean(d.username, 39)};${d.dark ? 'dark' : 'light'}`); break;
+        case 'coffee': order.push('coffee'); p.set('coffee', `${parseInt(d.cups, 10) || 0};${parseInt(d.maxCups, 10) || 4};${d.drinkEmoji || '☕'}`); break;
       }
     }
-  });
-
-  // 나머지 블록들은 GitGloss API URL로 생성
-  const hasGitglossBlocks = WE.blocks.some(b =>
-    ['avatar','name','stats','badge','streak','links','bio','divider','coffee'].includes(b.type)
-  );
-
-  if (hasGitglossBlocks) {
-    const url = buildAPIUrl();
-    const label = altText;
-    lines.unshift(fmt === 'html'
-      ? `<img src="${url}" alt="${label}" style="max-width:100%;" />`
-      : `![${label}](${url})`
-    );
+    p.set('order', order.join(','));
+    return p;
   }
 
-  return lines.join(fmt === 'html' ? '\n' : '\n\n') || '<!-- 블록을 추가해주세요 -->';
-}
-
-function selCtab(btn, fmt) {
-  document.querySelectorAll('.ctab').forEach(b => b.classList.remove('on'));
-  btn.classList.add('on');
-  btn.dataset.fmt = fmt;
-  updateCode();
-}
-
-function doCopy() {
-  const pre = document.getElementById('code-pre');
-  if (!pre) return;
-  navigator.clipboard.writeText(pre.textContent).then(() => {
-    const btn = document.getElementById('copy-btn');
-    const orig = btn.textContent;
-    btn.textContent = '✓ 복사됨';
-    btn.classList.add('copied');
-    const ad = document.getElementById('ad-b2');
-    if (ad) ad.classList.add('show');
-    if (typeof openCongratsModal === 'function') openCongratsModal();
-    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
-  });
-}
-
-/* ══════════════════════════════════════════════════════
-   INIT
-══════════════════════════════════════════════════════ */
-document.addEventListener('DOMContentLoaded', () => {
-  const registry = window.TEMPLATE_REGISTRY || window.TEMPLATES;
-  if (!registry) {
-    console.error('[ReadMe.kit] TEMPLATES not loaded!');
-    return;
+  function widgetURL(withBust) {
+    const p = buildParams();
+    if (withBust) p.set('_', String(Date.now()));
+    return `${apiOrigin()}${API_BASE}?${p.toString()}`;
   }
 
-  renderPresetGrid('all');
-  renderBlockList();
-  renderWidget();
-  renderBlockAddGrid('core');
-  initBuilder(); // URL 파라미터 기반 템플릿 로드 (마지막 실행)
-});
+  /* ── preview ────────────────────────────────────────── */
+  let previewTimer = null;
+  let previewSeq = 0;
+  function updatePreview() {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(loadPreview, 180);
+    updateCode();
+  }
+  function loadPreview() {
+    const img = $('#widget-preview');
+    const loading = $('#preview-loading');
+    if (!img) return;
+    const seq = ++previewSeq;
+    img.classList.add('loading');
+    if (loading) loading.classList.add('show');
+    const probe = new Image();
+    probe.onload = () => {
+      if (seq !== previewSeq) return;
+      img.src = probe.src;
+      img.classList.remove('loading');
+      img.classList.remove('is-hidden');
+      if (loading) { loading.classList.remove('show'); loading.textContent = tr('b.previewRendering'); }
+    };
+    probe.onerror = () => {
+      if (seq !== previewSeq) return;
+      img.classList.remove('loading');
+      img.classList.add('is-hidden');
+      if (loading) { loading.textContent = tr('b.previewError'); loading.classList.add('show'); }
+    };
+    probe.src = widgetURL(true);
+  }
+
+  /* ── code generation ────────────────────────────────── */
+  function siteURL() {
+    try { return window.location.origin + '/'; } catch (e) { return '/'; }
+  }
+  function buildCode(fmt) {
+    const url = widgetURL(false);
+    const nameBlock = WE.blocks.find(b => b.type === 'name');
+    const tpl = window.getById ? window.getById(WE.templateId) : null;
+    const title = (nameBlock && nameBlock.data.name) ? nameBlock.data.name : (tpl ? RK().tplTitle(tpl) : 'ReadMe.kit widget');
+    const alt = `${title} — ReadMe.kit`;
+    const site = siteURL();
+    if (fmt === 'html') {
+      return `<a href="${esc(site)}" target="_blank" rel="noopener">\n  <img src="${esc(url)}" alt="${esc(alt)}" width="480" />\n</a>`;
+    }
+    return `[![${alt.replace(/[\[\]]/g, '')}](${url})](${site})`;
+  }
+  function updateCode() {
+    const pre = $('#code-pre');
+    if (!pre) return;
+    pre.textContent = buildCode(WE.fmt);
+    const cta = $('#mcta-copy-label');
+    if (cta) cta.textContent = tr(WE.fmt === 'html' ? 'b.copyHtml' : 'b.copyMd');
+  }
+
+  function copyCurrent() {
+    const text = buildCode(WE.fmt);
+    const done = () => {
+      showToast('✓ ' + tr('b.toastCopied'));
+      const b1 = $('#copy-inline'), b2 = $('#mcta-copy');
+      if (b1) { b1.classList.add('copied'); b1.textContent = '✓ ' + tr('common.copied'); setTimeout(() => { b1.classList.remove('copied'); b1.textContent = tr('common.copy'); }, 1800); }
+      if (b2) { b2.classList.add('copied'); setTimeout(() => b2.classList.remove('copied'), 1200); }
+      const ad = $('#ad-b2');
+      if (ad && !ad.classList.contains('show')) {
+        ad.classList.add('show');
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* ignore */ }
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else fallbackCopy(text, done);
+  }
+  function fallbackCopy(text, done) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (ok) done(); else showToast(tr('b.toastCopyFail'));
+    } catch (e) { showToast(tr('b.toastCopyFail')); }
+  }
+  function showToast(msg) {
+    if (window.rkToast) { window.rkToast(msg); return; }
+    let el = document.getElementById('rk-toast');
+    if (!el) { el = document.createElement('div'); el.id = 'rk-toast'; document.body.appendChild(el); }
+    el.className = 'rk-toast show'; el.textContent = msg;
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  /* ── mobile tabs / code sheet / preview collapse ────── */
+  function switchMobileTab(tab) {
+    WE.mobileTab = tab;
+    qsa('.mlt-tab').forEach(b => b.classList.toggle('on', b.getAttribute('data-tab') === tab));
+    qsa('.bsec').forEach(s => s.classList.toggle('active', s.getAttribute('data-panel') === tab));
+    const panel = $('#panel-left');
+    if (panel) panel.scrollTop = 0;
+  }
+  function openCodeSheet(open) {
+    document.body.classList.toggle('code-open', open);
+  }
+  function togglePreview() {
+    const col = $('#preview-col');
+    if (!col) return;
+    const collapsed = col.classList.toggle('collapsed');
+    const btn = $('#preview-toggle');
+    if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  }
+
+  /* ── init ───────────────────────────────────────────── */
+  function bind() {
+    qsa('.mlt-tab').forEach(b => b.addEventListener('click', () => { switchMobileTab(b.getAttribute('data-tab')); if (b.getAttribute('data-tab') === 'style') renderStyleUI(); }));
+    const q = new URLSearchParams(window.location.search);
+    qsa('.ctab').forEach(b => b.addEventListener('click', () => {
+      WE.fmt = b.getAttribute('data-fmt');
+      qsa('.ctab').forEach(x => x.classList.toggle('on', x === b));
+      updateCode();
+    }));
+    const ci = $('#copy-inline'); if (ci) ci.addEventListener('click', copyCurrent);
+    const mc = $('#mcta-copy'); if (mc) mc.addEventListener('click', copyCurrent);
+    const mk = $('#mcta-code'); if (mk) mk.addEventListener('click', () => openCodeSheet(!document.body.classList.contains('code-open')));
+    const sc = $('#sheet-close'); if (sc) sc.addEventListener('click', () => openCodeSheet(false));
+    const dim = $('#sheet-dim'); if (dim) dim.addEventListener('click', () => openCodeSheet(false));
+    const pt = $('#preview-toggle'); if (pt) pt.addEventListener('click', togglePreview);
+    const cred = $('#credit-toggle'); if (cred) cred.addEventListener('change', () => { WE.credit = cred.checked; updatePreview(); });
+    const reset = $('#reset-btn'); if (reset) reset.addEventListener('click', () => { applyTemplate(WE.templateId || 'stats-05'); if (window.innerWidth <= 980) switchMobileTab('templates'); });
+    if (window.innerWidth <= 980) switchMobileTab('templates');
+  }
+
+  function init() {
+    if (!window.TEMPLATES) { console.error('[ReadMe.kit] TEMPLATES not loaded'); return; }
+    bind();
+    renderPresetFilters();
+    renderBlockTabs();
+    renderStyleUI();
+    const params = new URLSearchParams(window.location.search);
+    const wanted = params.get('template') || params.get('preset');
+    const start = (wanted && window.getById(wanted)) ? wanted : 'stats-05';
+    applyTemplate(start);
+    renderPresetGrid();
+    loadPreview();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener('rmk:lang', () => {
+    renderPresetFilters(); renderPresetGrid(); renderBlockTabs(); renderStyleUI(); renderBlockList(); updateCode(); renderPresetActive();
+  });
+
+  /* global hooks used by inline handlers */
+  Object.assign(window, {
+    weSet: setData, weSetItem: setItem, weAddStat: addStatItem, weRemoveStat: removeStatItem,
+    weAddLink: addLinkItem, weRemoveLink: removeLinkItem, weAddTech: addTech, weRemoveTech: removeTech,
+    wePresetBadge: applyPresetBadge, weBadgeType: setBadgeType, weMove: moveBlock, weRemove: removeBlock, weToggle: toggleBlock,
+    weSetEmoji: (id, e) => { const b = WE.blocks.find(x => x.id === id); if (b) { b.data.emoji = e; renderBlockList(); updatePreview(); } },
+    wePickEmoji: (id) => { const b = WE.blocks.find(x => x.id === id); if (b) { b.data.emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)]; renderBlockList(); updatePreview(); } },
+    weApplyTemplate: applyTemplate,
+  });
+
+  window.RKBuilder = { WE, applyTemplate, buildCode, widgetURL, updatePreview, loadPreview, copyCurrent };
+})();
