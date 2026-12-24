@@ -219,6 +219,23 @@ const THEMES = {
   'banner-github-trophy': { d: 0, p: 'light', bg: ['#fff9e6', '#fff0b8'] },
   'premium-hit':          { d: 0, p: 'light', bg: ['#f0f4ff', '#e6eeff'], border: 'rgba(255,255,255,0.9)' },
   'coffee-meter':         { d: 0, p: 'light', bg: ['#fdf9f6', '#f3e6da'] },
+
+  /* ── Y2K speech-bubble stickers ── */
+  'sticker-white':        { d: 0, p: 'white', bg: '#ffffff', border: 'rgba(17,17,17,0.10)', bw: 1 },
+  'sticker-ivory':        { d: 0, p: 'white', bg: '#fffcf2', border: 'rgba(17,17,17,0.10)', bw: 1 },
+  'sticker-blush':        { d: 0, p: 'white', bg: '#fff5fa', border: 'rgba(17,17,17,0.10)', bw: 1 },
+};
+
+/* ── Y2K sticker palette / shapes / font stacks ── */
+const STICKER_BG = {
+  white: '#ffffff', yellow: '#fff6bf', blue: '#c5d9ec', pink: '#ff85c0',
+  lightpink: '#ffd6ec', black: '#111111', mint: '#c8f0e0', lilac: '#e1d6ff',
+};
+const STICKER_SHAPES = ['oval', 'thought', 'heart', 'cloud', 'box', 'ribbon', 'barcode'];
+const STICKER_FONTS = {
+  sans: "'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',system-ui,-apple-system,'Segoe UI',sans-serif",
+  serif: "'Nanum Myeongjo','AppleMyungjo','Batang','Noto Serif KR','Noto Serif CJK KR',Georgia,'Times New Roman',serif",
+  mono: "'D2Coding','NanumGothicCoding','SFMono-Regular',Menlo,Consolas,'Liberation Mono','Courier New',monospace",
 };
 
 const BANNER_THEMES = {
@@ -436,6 +453,17 @@ function parseInput(searchParams) {
     data.typing = { lines: lines.length ? lines : ['Hello World'], color: normHex(parts[1], '#4285f4'),
       size: Math.max(14, Math.min(40, parseInt(parts[2], 10) || 22)) };
   }
+  if (g('sticker')) {
+    // sticker=<shape>;<bg-name-or-hex>;<font>;<text, may contain newlines>
+    const parts = clip(g('sticker'), 260).split(';');
+    const shape = STICKER_SHAPES.indexOf(parts[0]) >= 0 ? parts[0] : 'oval';
+    const bgRaw = String(parts[1] || 'white').trim().toLowerCase();
+    const hex = /^#?[0-9a-f]{3}([0-9a-f]{3})?$/.test(bgRaw) ? normHex(bgRaw, '#ffffff') : '';
+    const bg = STICKER_BG[bgRaw] ? bgRaw : (hex || 'white');
+    const font = ['sans', 'serif', 'mono'].indexOf(parts[2]) >= 0 ? parts[2] : 'sans';
+    const text = parts.slice(3).join(';').replace(/\r/g, '').split('\n').map(s => s.slice(0, 48)).slice(0, 3).join('\n').trim();
+    data.sticker = { shape, bg, font, text: text || '모하세요?' };
+  }
 
   let order = null;
   if (g('order')) order = g('order').split(',').map(s => s.trim()).filter(Boolean).slice(0, 16);
@@ -446,6 +474,57 @@ function parseInput(searchParams) {
 }
 
 /* ───────────────────────────── svg parts ───────────────────────────── */
+
+/* Sticker text wrapping: breaks at spaces / explicit newlines first (Korean word units,
+   kaomoji stay whole), and only breaks a word by character when it is wider than the bubble. */
+function stickerWrap(str, maxW, size, bold) {
+  const lines = [];
+  const paras = String(str == null ? '' : str).split(/\n/);
+  for (const para of paras) {
+    const text = para.replace(/\s+/g, ' ').trim();
+    if (!text) { lines.push(''); continue; }
+    let cur = '';
+    for (const word of text.split(' ')) {
+      const cand = cur ? cur + ' ' + word : word;
+      if (tw(cand, size, bold) <= maxW) { cur = cand; continue; }
+      if (cur) { lines.push(cur); cur = ''; }
+      if (tw(word, size, bold) <= maxW) { cur = word; continue; }
+      let piece = '';
+      for (const ch of [...word]) {
+        if (tw(piece + ch, size, bold) > maxW && piece) { lines.push(piece); piece = ''; }
+        piece += ch;
+      }
+      cur = piece;
+    }
+    if (cur || !lines.length) lines.push(cur);
+  }
+  return lines.length ? lines : [''];
+}
+
+function stickerText(str, maxW, maxLines) {
+  const sizes = [30, 27, 24, 22, 20, 18, 16];
+  // With explicit line breaks, first try to keep every paragraph on its own line.
+  const paras = String(str == null ? '' : str).split('\n').filter(s => s.trim()).length;
+  const passes = paras > 1 ? [Math.min(paras, maxLines), maxLines] : [maxLines];
+  for (const limit of passes) {
+    for (const size of sizes) {
+      const lines = stickerWrap(str, maxW, size, true);
+      const widest = lines.reduce((m, l) => Math.max(m, tw(l, size, true)), 0);
+      if (lines.length <= limit && widest <= maxW) return { lines, size, widest, lh: Math.round(size * 1.3) };
+    }
+  }
+  const lines = stickerWrap(str, maxW, 16, true).slice(0, maxLines);
+  const widest = lines.reduce((m, l) => Math.max(m, tw(l, 16, true)), 0);
+  return { lines, size: 16, widest, lh: 21 };
+}
+
+function stickerTextSvg(txt, cx, cy, font, fill, weight) {
+  const n = txt.lines.length;
+  const start = cy - ((n - 1) * txt.lh) / 2 + txt.size * 0.35;
+  return txt.lines.map((ln, i) => ln
+    ? `<text x="${cx.toFixed(1)}" y="${(start + i * txt.lh).toFixed(1)}" text-anchor="middle" font-family="${STICKER_FONTS[font] || STICKER_FONTS.sans}" font-size="${txt.size}" font-weight="${weight}" fill="${fill}" letter-spacing="-0.01em">${esc(ln)}</text>`
+    : '').filter(Boolean).join('\n');
+}
 
 function fontAttr() {
   return "font-family=\"'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Liberation Sans','Apple SD Gothic Neo','Noto Sans KR','Noto Sans SC','PingFang SC','Microsoft YaHei','Noto Sans CJK KR','Malgun Gothic',sans-serif\"";
@@ -721,6 +800,136 @@ function drawSnake(sn, y, t, o) {
   return { svg, h: rows * (cell + gap) + 20 };
 }
 
+/* ── Y2K speech bubble / sticker block ── */
+function drawSticker(st, y, o, uid) {
+  const CX = W / 2;
+  const fill = STICKER_BG[st.bg] || normHex(st.bg, '#ffffff');
+  const lum = luminance(fill);
+  const fg = lum < 0.28 ? '#ffffff' : '#111111';
+  const ink = '#111111';
+  const sw = 2.2;
+  const weight = st.font === 'sans' ? 800 : 700;
+  const F = (v) => Number(v).toFixed(1);
+  const text = st.text || '모하세요?';
+
+  if (st.shape === 'barcode') {
+    const inner = CW - 40;
+    const txt = stickerText(text, inner, 2);
+    const padTop = 18, padBot = 14, barH = 34, stripH = 7;
+    const textH = txt.lines.length * txt.lh;
+    const Hc = padTop + textH + 16 + barH + 12 + stripH + padBot;
+    const x0 = PAD, x1 = W - PAD;
+    let svg = `<rect x="${x0}" y="${y}" width="${CW}" height="${Hc}" rx="8" fill="${fill}" stroke="${ink}" stroke-width="2"/>`;
+    svg += '\n' + stickerTextSvg(txt, CX, y + padTop + textH / 2, st.font, fg, weight);
+    const lineY = y + padTop + textH + 5;
+    svg += `\n<rect x="${x0 + 20}" y="${lineY}" width="${CW - 40}" height="1.2" fill="${fg}" opacity="0.35"/>`;
+    const barTop = lineY + 9;
+    const barsEnd = x0 + 22 + Math.round(inner * 0.64);
+    let hash = 2166136261;
+    for (const ch of [...String(text)]) { hash ^= ch.codePointAt(0); hash = Math.imul(hash, 16777619) >>> 0; }
+    let seed = (hash || 1) >>> 0;
+    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    let bx = x0 + 22, bars = '';
+    while (bx < barsEnd - 2) {
+      const bw = Math.min(1.6 + Math.floor(rnd() * 4) * 1.1, barsEnd - bx);
+      bars += `<rect x="${bx.toFixed(1)}" y="${barTop}" width="${bw.toFixed(1)}" height="${barH}" fill="${fg}"/>`;
+      bx += bw + 2.2 + Math.floor(rnd() * 2) * 1.3;
+    }
+    svg += '\n' + bars;
+    const code = String(1000 + (hash % 9000));
+    svg += `\n<text x="${x1 - 22}" y="${barTop + barH - 4}" text-anchor="end" font-family="${STICKER_FONTS.mono}" font-size="20" font-weight="700" fill="${fg}">${code}</text>`;
+    const stripY = barTop + barH + 12;
+    const stripW = CW - 44;
+    const cid = `bk${uid}`;
+    svg += `\n<clipPath id="${cid}"><rect x="${x0 + 22}" y="${stripY}" width="${stripW}" height="${stripH}" rx="3"/></clipPath>`
+      + `<g clip-path="url(#${cid})"><rect x="${x0 + 22}" y="${stripY}" width="${F(stripW * 0.28)}" height="${stripH}" fill="#2f6fdb"/><rect x="${F(x0 + 22 + stripW * 0.28)}" y="${stripY}" width="${F(stripW * 0.72)}" height="${stripH}" fill="#00a651"/></g>`;
+    return { svg, h: Hc };
+  }
+
+  if (st.shape === 'oval' || st.shape === 'thought') {
+    const txt = stickerText(text, 250, 3);
+    const rx = Math.min(198, Math.max(118, Math.ceil(txt.widest / 2) + 54));
+    const textH = txt.lines.length * txt.lh;
+    const ry = Math.max(54, Math.ceil(textH / 2) + 34);
+    const cy = y + ry;
+    const tail = st.shape === 'oval' ? 34 : 42;
+    let svg = '';
+    if (st.shape === 'oval') {
+      const pt = (deg) => { const a = deg * Math.PI / 180; return [CX + rx * Math.cos(a), cy + ry * Math.sin(a)]; };
+      const a1 = pt(116), a2 = pt(64), tip = [CX + rx * 0.46, cy + ry + tail];
+      svg += `<path d="M ${F(a1[0])} ${F(a1[1])} A ${rx} ${ry} 0 1 1 ${F(a2[0])} ${F(a2[1])} L ${F(tip[0])} ${F(tip[1])} Z" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    } else {
+      svg += `<ellipse cx="${CX}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
+        + `\n<circle cx="${F(CX - rx * 0.6)}" cy="${F(cy + ry + 9)}" r="9" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
+        + `<circle cx="${F(CX - rx * 0.6 - 20)}" cy="${F(cy + ry + 25)}" r="6" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
+        + `<circle cx="${F(CX - rx * 0.6 - 35)}" cy="${F(cy + ry + 36)}" r="3.6" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`;
+    }
+    svg += '\n' + stickerTextSvg(txt, CX, cy, st.font, fg, weight);
+    return { svg, h: 2 * ry + tail };
+  }
+
+  if (st.shape === 'heart') {
+    const txt = stickerText(text, 210, 3);
+    const rx = Math.min(198, Math.max(138, Math.ceil(txt.widest / 2) + 62));
+    const hh = Math.round(rx * 1.78);
+    const x0 = CX - rx;
+    const u = (ux) => F(x0 + (ux / 100) * 2 * rx);
+    const v = (vy) => F(y + (vy / 88) * hh);
+    const d = `M ${u(50)} ${v(88)} C ${u(20)} ${v(64)} ${u(0)} ${v(44)} ${u(0)} ${v(26)} C ${u(0)} ${v(10)} ${u(12)} ${v(0)} ${u(26)} ${v(0)} C ${u(37)} ${v(0)} ${u(46)} ${v(7)} ${u(50)} ${v(17)} C ${u(54)} ${v(7)} ${u(63)} ${v(0)} ${u(74)} ${v(0)} C ${u(88)} ${v(0)} ${u(100)} ${v(10)} ${u(100)} ${v(26)} C ${u(100)} ${v(44)} ${u(80)} ${v(64)} ${u(50)} ${v(88)} Z`;
+    const svg = `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>\n`
+      + stickerTextSvg(txt, CX, y + hh * 0.46, st.font, fg, weight);
+    return { svg, h: hh + 4 };
+  }
+
+  if (st.shape === 'cloud') {
+    const txt = stickerText(text, 216, 3);
+    const rx = Math.min(200, Math.max(142, Math.ceil(txt.widest / 2) + 72));
+    const hh = Math.round(rx * 1.12);
+    const x0 = CX - rx;
+    const u = (ux) => F(x0 + (ux / 100) * 2 * rx);
+    const v = (vy) => F(y + (vy / 100) * hh);
+    const d = `M ${u(24)} ${v(94)} C ${u(10)} ${v(94)} ${u(1)} ${v(82)} ${u(2)} ${v(66)} C ${u(3)} ${v(48)} ${u(14)} ${v(38)} ${u(27)} ${v(40)} C ${u(30)} ${v(20)} ${u(42)} ${v(4)} ${u(56)} ${v(5)} C ${u(70)} ${v(6)} ${u(79)} ${v(20)} ${u(81)} ${v(38)} C ${u(86)} ${v(34)} ${u(96)} ${v(37)} ${u(99)} ${v(52)} C ${u(102)} ${v(70)} ${u(96)} ${v(90)} ${u(82)} ${v(92)} C ${u(76)} ${v(98)} ${u(66)} ${v(96)} ${u(61)} ${v(92)} C ${u(52)} ${v(99)} ${u(40)} ${v(98)} ${u(34)} ${v(92)} C ${u(30)} ${v(95)} ${u(26)} ${v(95)} ${u(24)} ${v(94)} Z`;
+    const svg = `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>\n`
+      + stickerTextSvg(txt, CX, y + hh * 0.52, st.font, fg, weight);
+    return { svg, h: hh + 4 };
+  }
+
+  if (st.shape === 'box') {
+    const txt = stickerText(text, CW - 60, 3);
+    const w = Math.min(CW, Math.max(150, Math.ceil(txt.widest) + 56));
+    const Hc = txt.lines.length * txt.lh + 36;
+    const svg = `<rect x="${F(CX - w / 2)}" y="${y}" width="${w}" height="${Hc}" rx="4" fill="${fill}" stroke="${ink}" stroke-width="3"/>\n`
+      + stickerTextSvg(txt, CX, y + Hc / 2, st.font, fg, weight);
+    return { svg, h: Hc };
+  }
+
+  if (st.shape === 'ribbon') {
+    const fold = 32;
+    const x0 = PAD, x3 = W - PAD, x1 = PAD + fold, x2 = W - PAD - fold;
+    const txt = stickerText(text, (x2 - x1) - 40, 3);
+    const Hc = Math.max(64, txt.lines.length * txt.lh + 26);
+    const y2 = y + Hc, mid = y + Hc / 2, notch = 20;
+    const d = `M ${x1} ${y} L ${x0} ${y} L ${x0 + notch} ${mid} L ${x0} ${y2} L ${x1} ${y2} L ${x2} ${y2} L ${x3} ${y2} L ${x3 - notch} ${mid} L ${x3} ${y} L ${x2} ${y} Z`;
+    const shade = lum < 0.3 ? mix(fill, '#ffffff', 0.16) : mix(fill, '#000000', 0.14);
+    const cid = `rb${uid}`;
+    const svg = `<clipPath id="${cid}"><path d="${d}"/></clipPath>\n<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`
+      + `\n<g clip-path="url(#${cid})"><rect x="${x0}" y="${y}" width="${fold}" height="${Hc}" fill="${shade}"/><rect x="${x2}" y="${y}" width="${fold}" height="${Hc}" fill="${shade}"/></g>`
+      + `\n<path d="${d}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`
+      + '\n' + stickerTextSvg(txt, CX, y + Hc / 2, st.font, fg, weight);
+    return { svg, h: Hc };
+  }
+
+  // unknown shape → simple oval fallback
+  const txt = stickerText(text, 250, 3);
+  const rx = Math.min(198, Math.max(118, Math.ceil(txt.widest / 2) + 54));
+  const ry = Math.max(54, Math.ceil((txt.lines.length * txt.lh) / 2) + 34);
+  return {
+    svg: `<ellipse cx="${CX}" cy="${y + ry}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>\n`
+      + stickerTextSvg(txt, CX, y + ry, st.font, fg, weight),
+    h: 2 * ry,
+  };
+}
+
 /* ── full-bleed SVG modes ── */
 
 function bannerSVG(b, o) {
@@ -802,7 +1011,7 @@ function creditBlock(y, o) {
 
 /* ───────────────────────────── main build ───────────────────────────── */
 
-const CANON_ORDER = ['avatar', 'name', 'bio', 'stats', 'streak', 'badge', 'links', 'divider', 'coffee', 'hits', 'trophy', 'snake'];
+const CANON_ORDER = ['avatar', 'name', 'bio', 'stats', 'streak', 'badge', 'links', 'sticker', 'divider', 'coffee', 'hits', 'trophy', 'snake'];
 
 function buildCardSVG(o) {
   const t = resolveTheme(o);
@@ -834,6 +1043,7 @@ function buildCardSVG(o) {
     else if (type === 'streak') r = drawStreak(d.streak, y, t, o);
     else if (type === 'badge') r = drawBadges(d.badge, y, t, o);
     else if (type === 'links') r = drawLinks(d.links, y, t, o);
+    else if (type === 'sticker') r = drawSticker(d.sticker, y, o, i);
     else if (type === 'divider') r = drawDivider(y, o);
     else if (type === 'coffee') r = drawCoffee(d.coffee, y, t, o);
     else if (type === 'hits') r = drawHits(d.hits, y, t, o);
@@ -852,7 +1062,8 @@ function buildCardSVG(o) {
 
   const H = Math.max(112, Math.ceil(y));
   const svgParts = parts.join('\n');
-  const title = (d.name && d.name.name) ? `${d.name.name} — ReadMe.kit widget` : 'ReadMe.kit widget';
+  const title = (d.name && d.name.name) ? `${d.name.name} — ReadMe.kit widget` :
+    (d.sticker ? `${String(d.sticker.text || '').split('\n')[0].slice(0, 40)} — ReadMe.kit sticker` : 'ReadMe.kit widget');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">
 <title>${esc(title)}</title>
@@ -925,4 +1136,4 @@ module.exports = async function handler(req, res) {
 module.exports.renderFromQuery = renderFromQuery;
 module.exports.renderSVG = renderSVG;
 module.exports.parseInput = parseInput;
-module.exports._internals = { tw, esc, fitText, resolveTheme, THEMES };
+module.exports._internals = { tw, esc, fitText, resolveTheme, THEMES, stickerWrap, STICKER_BG, STICKER_SHAPES };

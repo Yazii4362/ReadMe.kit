@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-24T18:04:42.314Z",
- "count": 109,
+ "generated": "2026-12-24T19:50:49.692Z",
+ "count": 121,
  "items": [
   {
    "id": "stats-01",
@@ -379,6 +379,78 @@
    "type": "creative",
    "theme": "premium-hit",
    "bytes": 2165
+  },
+  {
+   "id": "sticker-01",
+   "type": "sticker",
+   "theme": "sticker-white",
+   "bytes": 1696
+  },
+  {
+   "id": "sticker-02",
+   "type": "sticker",
+   "theme": "sticker-white",
+   "bytes": 2176
+  },
+  {
+   "id": "sticker-03",
+   "type": "sticker",
+   "theme": "sticker-blush",
+   "bytes": 2006
+  },
+  {
+   "id": "sticker-04",
+   "type": "sticker",
+   "theme": "sticker-white",
+   "bytes": 1979
+  },
+  {
+   "id": "sticker-05",
+   "type": "sticker",
+   "theme": "sticker-white",
+   "bytes": 2191
+  },
+  {
+   "id": "sticker-06",
+   "type": "sticker",
+   "theme": "sticker-white",
+   "bytes": 2202
+  },
+  {
+   "id": "sticker-07",
+   "type": "sticker",
+   "theme": "sticker-white",
+   "bytes": 1935
+  },
+  {
+   "id": "sticker-08",
+   "type": "sticker",
+   "theme": "sticker-ivory",
+   "bytes": 4660
+  },
+  {
+   "id": "sticker-09",
+   "type": "sticker",
+   "theme": "sticker-white",
+   "bytes": 1708
+  },
+  {
+   "id": "sticker-10",
+   "type": "sticker",
+   "theme": "sticker-white",
+   "bytes": 1934
+  },
+  {
+   "id": "sticker-11",
+   "type": "sticker",
+   "theme": "sticker-ivory",
+   "bytes": 1915
+  },
+  {
+   "id": "sticker-12",
+   "type": "sticker",
+   "theme": "sticker-white",
+   "bytes": 1985
   },
   {
    "id": "vibe-lifestyle-glass",

@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════
    ReadMe.kit — templates.js  (Single Source of Truth)
-   109 templates · 8 categories · EN / ZH / KO copy
+   121 templates · 9 categories · EN / ZH / KO copy
    Every template owns a complete `blocks` definition so the builder
    preview (= /api/widget SVG) always matches the gallery card.
    ═══════════════════════════════════════════════════════════════════ */
@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  const WIDGET_TYPES = ['stats', 'tech', 'profile', 'links', 'banner', 'creative', 'vibe', 'identity'];
+  const WIDGET_TYPES = ['stats', 'tech', 'profile', 'links', 'banner', 'creative', 'sticker', 'vibe', 'identity'];
 
   /* ── block factories ── */
   const avatar  = (emoji) => ({ id: 'b1', type: 'avatar', data: { emoji: emoji || '🧑‍💻' } });
@@ -32,6 +32,7 @@
     return { id: 'b1', type: 'banner', data: { bannerType: type, text: cfg.text || 'Hi! Welcome!', color, height: String(cfg.height || 160) } };
   };
   const typing  = (text) => ({ id: 'b1', type: 'typing', data: { lines: text || "I'm a Developer;I love Open Source", color: '61DAFB', size: '22' } });
+  const sticker = (shape, bg, font, text) => ({ id: 'b1', type: 'sticker', data: { shape: shape || 'oval', bg: bg || 'white', font: font || 'sans', text: text || '모하세요?' } });
 
   /* ── identity helpers ── */
   const ID_MBTI = {
@@ -197,6 +198,60 @@
   add('links-11', 'creative', 'coffee-meter', '#6F4E37', 'Today Fuel', '오늘의 연료', '今日燃料', 'Coffee / drink cups counter badge.', '오늘 마신 커피/음료 잔 수 카운터 뱃지', '今日咖啡与饮品杯数徽章。');
   add('banner-11', 'creative', 'premium-hit', '#4285F4', 'Premium Hit', '프리미엄 히트', '质感计数', 'Refined glass typography view counter.', '세련된 타이포그래피 유리 질감 카운터', '精致玻璃质感字体计数卡。', { badge: 'NEW' });
 
+  /* ══ Y2K STICKERS (12) ═══════════════════════════════════════ */
+  const STICKERS = [
+    ['sticker-01', 'oval', 'white', 'serif', 'sticker-white', '#111111',
+      'Ask Bubble — “모하세요?”', '타원 말풍선 · 모하세요?', '椭圆气泡 · 在吗？',
+      'White oval speech bubble with a pointed tail, Y2K serif type.', '뾰족 꼬리가 달린 흰 타원 말풍선. Y2K 명조 감성', '带尖尾巴的白色椭圆气泡，Y2K 明朝体。',
+      '모하세요?', 'NEW', true],
+    ['sticker-02', 'heart', 'white', 'sans', 'sticker-white', '#FF85C0',
+      'Heart Bubble — 아ㅏ악...', '하트 말풍선 · 미치겠다...', '爱心气泡 · 要疯了…',
+      'Heart-shaped bubble for feelings that are too much.', '감정이 넘칠 때 쓰는 하트 모양 말풍선', '情绪爆棚时用的爱心气泡。',
+      '아ㅏ악... 미치겠다...\n죽을 것 같아...', 'HOT', false],
+    ['sticker-03', 'cloud', 'lightpink', 'sans', 'sticker-blush', '#FF85C0',
+      'Cloud Bubble — 외모 check!', '구름 말풍선 · 외모 check!', '云朵气泡 · 外貌 check!',
+      'Fluffy light-pink cloud bubble.', '몽글몽글 연분홍 구름 말풍선', '软绵绵的浅粉云朵气泡。',
+      '외모 check!', null, false],
+    ['sticker-04', 'oval', 'yellow', 'sans', 'sticker-white', '#D4A017',
+      'Butter Oval — 귀여운 내가 참는다', '연노랑 타원 · 귀여운 내가 참는다', '奶油黄椭圆 · 可爱的我在忍',
+      'Butter-yellow oval bubble with a gothic punchline.', '버터 연노랑 타원 말풍선, 고딕 폰트', '奶油黄椭圆气泡，黑体字。',
+      '귀여운 내가 참는다', null, false],
+    ['sticker-05', 'thought', 'blue', 'serif', 'sticker-white', '#5C8FC2',
+      'Thought Bubble — 역시 곤란한가요?', '생각 풍선 · 역시 곤란한가요?', '思考气泡 · 果然很为难吧？',
+      'Powder-blue thought bubble with trailing dots.', '작은 원 꼬리가 달린 연하늘 생각 풍선', '带小圆点尾巴的浅蓝思考气泡。',
+      '역시 곤란한가요?\n당황하게 해서 죄송합니다', null, false],
+    ['sticker-06', 'ribbon', 'pink', 'sans', 'sticker-white', '#FF85C0',
+      'Hot Pink Ribbon — 줏대있게 살자', '핫핑크 리본 · 줏대있게 살자', '亮粉缎带 · 活出主见',
+      'Hot-pink ribbon banner with folded tails.', '접힌 꼬리가 있는 핫핑크 리본 배너', '带折叠尾巴的亮粉缎带横幅。',
+      '줏대있게 살자', 'NEW', false],
+    ['sticker-07', 'box', 'black', 'sans', 'sticker-white', '#111111',
+      'Black Box — 사랑한다고', '블랙 네모 · 사랑한다고', '黑色方框 · 只能说爱你',
+      'Solid black box with white type, bold and moody.', '반전된 솔리드 블랙 네모, 굵은 흰 글씨', '反色纯黑方框配白色粗字。',
+      '사랑한다고\n말할수밖에...', null, false],
+    ['sticker-08', 'barcode', 'white', 'mono', 'sticker-ivory', '#2F6FDB',
+      'Barcode Label — 자두 자두 졸려 [국산]', '바코드 라벨 · 자두 자두 졸려 [국산]', '条形码标签 · 李子李子 好困 [国产]',
+      'Product-label sticker: text, barcode stripes and code number.', '상단 문구 + 바코드 줄무늬 + 코드 숫자 라벨 스티커', '上方文案、条形码与编号的产品标签贴纸。',
+      '자두 자두 졸려 [국산]', 'NEW', false],
+    ['sticker-09', 'oval', 'white', 'serif', 'sticker-white', '#111111',
+      'Love Oval — 이 사람을 사랑해', '타원 말풍선 · 이 사람을 사랑해', '椭圆气泡 · 我爱这个人',
+      'Tall white oval bubble for a quiet confession.', '조용한 고백을 담은 흰 타원 말풍선', '装着安静告白的白色椭圆气泡。',
+      '이 사람을 사랑해', null, false],
+    ['sticker-10', 'box', 'yellow', 'sans', 'sticker-white', '#D4A017',
+      'Butter Box — 피할수없다면', '연노랑 네모 · 피할수없다면', '奶油黄方框 · 既然躲不过',
+      'Yellow box sticker with a thick black border.', '굵은 검정 테두리의 연노랑 네모 스티커', '粗黑描边的奶油黄方框贴纸。',
+      '피할수없다면\n즐입니당', null, false],
+    ['sticker-11', 'thought', 'white', 'serif', 'sticker-ivory', '#111111',
+      'Sleepy Thought — 쿨쿨다..', '생각 풍선 · 쿨쿨다..', '思考气泡 · 呼呼…',
+      'White thought bubble for sleepy mumbles.', '졸린 중얼거림을 담은 흰 생각 풍선', '装着犯困嘀咕的白色思考气泡。',
+      '쿨쿨다..', null, false],
+    ['sticker-12', 'oval', 'lightpink', 'sans', 'sticker-white', '#FF85C0',
+      'Pink Oval — ★좋은 하루 보내세요★', '연분홍 타원 · ★좋은 하루 보내세요★', '浅粉椭圆 · ★祝你有美好的一天★',
+      'Light-pink oval bubble that wishes you a good day.', '좋은 하루를 비는 연분홍 타원 말풍선', '祝你有美好一天的浅粉椭圆气泡。',
+      '★좋은 하루 보내세요★', null, false],
+  ];
+  STICKERS.forEach(([id, shape, bg, font, theme, accent, en, ko, zh, dEn, dKo, dZh, text, badge, featured]) =>
+    add(id, 'sticker', theme, accent, en, ko, zh, dEn, dKo, dZh, { config: { shape, bg, font, text }, badge: badge || null, featured: !!featured }));
+
   /* ══ VIBE SETS (15) ══════════════════════════════════════════ */
   const VIBE_SETS = [
     ['lifestyle', 'Lifestyle', '라이프스타일', '生活方式', 'Night Owl · Coffee · Cat parent badge set.', 'Night Owl · Coffee · 고양이 집사 배지 세트', '夜猫子·咖啡·猫奴徽章套装。', ['Night Owl 🦉', 'Coffee ×3 ☕', 'Cat Parent 🐱']],
@@ -261,6 +316,8 @@
         return [avatar('🔗'), name('Your Name', 'Find me around the web', ''), links(cfg.links)];
       case 'banner':
         return t.theme === 'banner-typing' ? [typing(cfg.text)] : [banner(t.theme, cfg)];
+      case 'sticker':
+        return [sticker(cfg.shape, cfg.bg, cfg.font, cfg.text)];
       case 'creative':
         if (t.theme === 'banner-divider-hits') return [{ id: 'b1', type: 'hits', data: { username: '', repo: '', count: '1,247' } }];
         if (t.theme === 'banner-github-trophy') return [{ id: 'b1', type: 'trophy', data: { username: 'octocat' } }];

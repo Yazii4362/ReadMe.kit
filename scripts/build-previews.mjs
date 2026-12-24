@@ -63,6 +63,12 @@ function queryFor(tpl) {
       case 'divider': order.push('divider'); p.set('d', '1'); break;
       case 'banner': order.push('banner'); p.set('banner', `${d.bannerType || 'wave'};${(d.color || 'ED93B1').replace('#', '')};${clean(d.text, 60) || 'Welcome'};${parseInt(d.height, 10) || 160}`); break;
       case 'typing': order.push('typing'); p.set('typing', `${String(d.lines || "I'm a Developer").replace(/;/g, '|').replace(/[|]{3,}/g, '|').slice(0, 220)};${(d.color || '61DAFB').replace('#', '')};${parseInt(d.size, 10) || 22}`); break;
+      case 'sticker': {
+        order.push('sticker');
+        const txt = String(d.text == null ? '' : d.text).replace(/\r/g, '').replace(/;/g, ' ').trim().slice(0, 140);
+        p.set('sticker', `${d.shape || 'oval'};${d.bg || 'white'};${d.font || 'sans'};${txt || '모하세요?'}`);
+        break;
+      }
       case 'hits': order.push('hits'); p.set('hits', `${clean(d.username, 40)};${clean(d.repo, 40)};${clean(d.count, 12) || '1,247'}`); break;
       case 'trophy': order.push('trophy'); p.set('trophy', clean(d.username, 39)); break;
       case 'snake': order.push('snake'); p.set('snake', `${clean(d.username, 39)};${d.dark ? 'dark' : 'light'}`); break;

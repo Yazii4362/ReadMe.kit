@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════
    ReadMe.kit — widget-engine.js  (Widget Studio)
    The live preview IS the /api/widget SVG, so what you see is exactly
-   what lands in the README. All 109 templates, every block, editable.
+   what lands in the README. All 121 templates, every block, editable.
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -48,21 +48,25 @@
     'coffee-meter': 'linear-gradient(135deg,#fdf9f6,#f3e6da)', 'banner-wave-pink': 'linear-gradient(135deg,#ff6b9d,#c44569)',
     'banner-wave-blue': 'linear-gradient(135deg,#4c8dff,#2f6bd8)', 'banner-slice-gradient': 'linear-gradient(135deg,#9b8fe8,#4285f4,#ed93b1)',
     'banner-egg': 'linear-gradient(135deg,#ed93b1,#9b8fe8)', 'banner-cylinder': 'linear-gradient(135deg,#00b4cc,#7ec8e3)', 'banner-shark': 'linear-gradient(135deg,#4a4a4a,#0a0a0a)',
+    'sticker-white': '#ffffff', 'sticker-ivory': '#fffcf2', 'sticker-blush': '#fff5fa',
   };
   const swatchFor = (tpl) => THEME_SWATCH[tpl.theme] || `linear-gradient(135deg,${hexA(tpl.accentColor || '#a78bfa', 0.45)}, ${hexA(tpl.accentColor || '#a78bfa', 0.14)})`;
 
-  const BLOCK_ICON = { avatar: '😀', name: '🔤', bio: '💬', stats: '📊', badge: '🏷️', streak: '🔥', links: '🔗', divider: '➖', banner: '🎨', typing: '⌨️', hits: '👁️', trophy: '🏆', snake: '🐍', coffee: '☕' };
+  const BLOCK_ICON = { avatar: '😀', name: '🔤', bio: '💬', stats: '📊', badge: '🏷️', streak: '🔥', links: '🔗', divider: '➖', banner: '🎨', typing: '⌨️', hits: '👁️', trophy: '🏆', snake: '🐍', coffee: '☕', sticker: '💬' };
   const BLOCK_CATS = {
     core: ['avatar', 'name', 'bio', 'stats'],
     badge: ['badge', 'streak'],
     links: ['links', 'divider'],
-    extra: ['banner', 'typing', 'hits', 'trophy', 'snake', 'coffee'],
+    extra: ['banner', 'typing', 'sticker', 'hits', 'trophy', 'snake', 'coffee'],
   };
   const BLOCK_LABEL_KEY = {
     avatar: 'b.blk.avatar', name: 'b.blk.name', bio: 'b.blk.bio', stats: 'b.blk.stats', badge: 'b.blk.badge',
     streak: 'b.blk.streak', links: 'b.blk.links', divider: 'b.blk.divider', banner: 'b.blk.banner',
-    typing: 'b.blk.typing', hits: 'b.blk.hits', trophy: 'b.blk.trophy', snake: 'b.blk.snake', coffee: 'b.blk.coffee',
+    typing: 'b.blk.typing', hits: 'b.blk.hits', trophy: 'b.blk.trophy', snake: 'b.blk.snake', coffee: 'b.blk.coffee', sticker: 'b.blk.sticker',
   };
+  const STICKER_SHAPES = ['oval', 'thought', 'heart', 'cloud', 'box', 'ribbon', 'barcode'];
+  const STICKER_BGS = ['white', 'yellow', 'blue', 'pink', 'lightpink', 'black', 'mint', 'lilac'];
+  const STICKER_FONTS = ['sans', 'serif', 'mono'];
   const BADGE_TYPES = ['tech', 'mbti', 'status', 'role', 'vibe'];
   const MBTI = { ENFP: '#00c9a7', ENFJ: '#00b4cc', INFP: '#3cb371', INFJ: '#2e8b57', ENTP: '#7b68ee', ENTJ: '#6a5acd', INTP: '#9370db', INTJ: '#483d8b', ESFP: '#ff8c00', ESTP: '#ff6347', ISFP: '#daa520', ISTP: '#cd853f', ESFJ: '#4285f4', ESTJ: '#1967d2', ISFJ: '#7ec8e3', ISTJ: '#5f9ea0' };
   const LINK_TYPES = ['github', 'blog', 'portfolio', 'email', 'linkedin', 'twitter', 'instagram', 'youtube', 'discord', 'notion', 'kakao', 'npm', 'twitch', 'website'];
@@ -255,6 +259,7 @@
     trophy: () => ({ username: 'octocat' }),
     snake: () => ({ username: 'octocat', dark: false }),
     coffee: () => ({ cups: '2', maxCups: '4', drinkEmoji: '☕' }),
+    sticker: () => ({ shape: 'oval', bg: 'white', font: 'sans', text: '모하세요?' }),
   };
 
   function addBlock(type) {
@@ -413,6 +418,15 @@
             <select class="field-select" onchange="weSet('${b.id}','drinkEmoji',this.value)">
               ${[['☕', 'Coffee'], ['🍺', 'Beer'], ['🍷', 'Wine'], ['🍹', 'Cocktail']].map(([e, n]) => `<option value="${e}" ${(d.drinkEmoji || '☕') === e ? 'selected' : ''}>${e} ${n}</option>`).join('')}
             </select></div>`;
+      case 'sticker':
+        return `<div class="field-row"><label class="field-label">${esc(tr('b.f.stickerText'))}</label>
+            <textarea class="field-input" rows="2" placeholder="${esc(tr('b.f.stickerText'))}" oninput="weSet('${b.id}','text',this.value)">${esc(d.text || '')}</textarea></div>` +
+          `<div class="field-row"><label class="field-label">${esc(tr('b.f.shape'))}</label>
+            <select class="field-select" onchange="weSet('${b.id}','shape',this.value)">${STICKER_SHAPES.map(s => `<option value="${s}" ${(d.shape || 'oval') === s ? 'selected' : ''}>${esc(tr('b.shape.' + s))}</option>`).join('')}</select></div>` +
+          `<div class="field-row"><label class="field-label">${esc(tr('b.f.bg'))}</label>
+            <select class="field-select" onchange="weSet('${b.id}','bg',this.value)">${STICKER_BGS.map(s => `<option value="${s}" ${(d.bg || 'white') === s ? 'selected' : ''}>${esc(tr('b.sbg.' + s))}</option>`).join('')}</select></div>` +
+          `<div class="field-row"><label class="field-label">${esc(tr('b.f.font'))}</label>
+            <select class="field-select" onchange="weSet('${b.id}','font',this.value)">${STICKER_FONTS.map(s => `<option value="${s}" ${(d.font || 'sans') === s ? 'selected' : ''}>${esc(tr('b.font.' + s))}</option>`).join('')}</select></div>`;
       case 'badge': return badgeFields(b);
       default: return '';
     }
@@ -533,6 +547,12 @@
         case 'trophy': order.push('trophy'); p.set('trophy', clean(d.username, 39)); break;
         case 'snake': order.push('snake'); p.set('snake', `${clean(d.username, 39)};${d.dark ? 'dark' : 'light'}`); break;
         case 'coffee': order.push('coffee'); p.set('coffee', `${parseInt(d.cups, 10) || 0};${parseInt(d.maxCups, 10) || 4};${d.drinkEmoji || '☕'}`); break;
+        case 'sticker': {
+          order.push('sticker');
+          const txt = String(d.text == null ? '' : d.text).replace(/\r/g, '').replace(/;/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 140);
+          p.set('sticker', `${d.shape || 'oval'};${d.bg || 'white'};${d.font || 'sans'};${txt || '모하세요?'}`);
+          break;
+        }
       }
     }
     p.set('order', order.join(','));
