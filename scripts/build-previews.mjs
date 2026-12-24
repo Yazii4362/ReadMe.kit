@@ -66,7 +66,7 @@ function queryFor(tpl) {
       case 'sticker': {
         order.push('sticker');
         const txt = String(d.text == null ? '' : d.text).replace(/\r/g, '').replace(/;/g, ' ').trim().slice(0, 140);
-        p.set('sticker', `${d.shape || 'oval'};${d.bg || 'white'};${d.font || 'sans'};${txt || '모하세요?'}`);
+        p.set('sticker', `${d.shape || 'oval'};${d.bg || 'white'};${d.font || 'sans'};${txt}`);
         break;
       }
       case 'hits': order.push('hits'); p.set('hits', `${clean(d.username, 40)};${clean(d.repo, 40)};${clean(d.count, 12) || '1,247'}`); break;

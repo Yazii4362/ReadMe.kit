@@ -129,6 +129,7 @@
     'b.blk.coffee':     { en: 'Coffee meter', zh: '咖啡杯数', ko: '커피 카운터' },
     'b.blk.sticker':    { en: 'Speech & Sticker', zh: '气泡·贴纸', ko: '말풍선·스티커' },
     'b.f.stickerText':  { en: 'Speech text (Enter for new line)', zh: '文案（回车换行）', ko: '문구 (Enter로 줄바꿈)' },
+    'b.f.stickerPh':    { en: 'Type your message here', zh: '在这里输入文案', ko: '여기에 넣을 문구를 입력하세요' },
     'b.f.shape':        { en: 'Bubble shape', zh: '气泡形状', ko: '말풍선 모양' },
     'b.f.bg':           { en: 'Background', zh: '底色', ko: '배경색' },
     'b.f.font':         { en: 'Font', zh: '字体', ko: '폰트' },

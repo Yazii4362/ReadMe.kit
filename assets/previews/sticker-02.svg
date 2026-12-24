@@ -1,13 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="383" viewBox="0 0 480 383" role="img" aria-label="아ㅏ악... 미치겠다... — ReadMe.kit sticker">
-<title>아ㅏ악... 미치겠다... — ReadMe.kit sticker</title>
-<defs><clipPath id="cc"><rect width="480" height="383" rx="24"/></clipPath></defs>
-<g clip-path="url(#cc)"><rect width="480" height="383" rx="24" fill="#ffffff"/></g>
-<rect x="0.5" y="0.5" width="479" height="382" rx="24" fill="none" stroke="rgba(17,17,17,0.10)" stroke-width="1"/>
-<path d="M 240.0 309.0 C 145.2 232.4 82.0 168.5 82.0 111.0 C 82.0 59.9 119.9 28.0 164.2 28.0 C 198.9 28.0 227.4 50.4 240.0 82.3 C 252.6 50.4 281.1 28.0 315.8 28.0 C 360.1 28.0 398.0 59.9 398.0 111.0 C 398.0 168.5 334.8 232.4 240.0 309.0 Z" fill="#ffffff" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="240.0" y="151.3" text-anchor="middle" font-family="'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',system-ui,-apple-system,'Segoe UI',sans-serif" font-size="20" font-weight="800" fill="#111111" letter-spacing="-0.01em">아ㅏ악... 미치겠다...</text>
-<text x="240.0" y="177.3" text-anchor="middle" font-family="'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',system-ui,-apple-system,'Segoe UI',sans-serif" font-size="20" font-weight="800" fill="#111111" letter-spacing="-0.01em">죽을 것 같아...</text>
-<a href="https://github.com/Yazii4362/ReadMe.kit" target="_blank" rel="noopener"><rect x="162.7" y="325" width="154.6" height="22" rx="11" fill="rgba(13,13,22,0.05)" stroke="rgba(13,13,22,0.07)" stroke-width="1"/>
-<circle cx="174.7" cy="336" r="3" fill="#ff85c0"/>
-<text x="181.7" y="339.5" font-family="'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Liberation Sans','Apple SD Gothic Neo','Noto Sans KR','Noto Sans SC','PingFang SC','Microsoft YaHei','Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="10.5" font-weight="700" fill="rgba(13,13,22,0.62)" letter-spacing="0.1">Made with ReadMe.kit</text>
-<text x="308.3" y="339.5" text-anchor="end" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Noto Color Emoji SVGinOT','Segoe UI Symbol',sans-serif" font-size="10">⚡</text></a>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="348" viewBox="0 0 480 348" role="img" aria-label="ReadMe.kit Y2K sticker">
+<title>ReadMe.kit Y2K sticker</title>
+<defs><clipPath id="cc"><rect width="480" height="348" rx="24"/></clipPath></defs>
+<g clip-path="url(#cc)"><rect width="480" height="348" rx="24" fill="#ffffff"/></g>
+<rect x="0.5" y="0.5" width="479" height="347" rx="24" fill="none" stroke="rgba(17,17,17,0.10)" stroke-width="1"/>
+<path d="M 240.0 274.0 C 157.2 206.9 102.0 151.0 102.0 100.7 C 102.0 56.0 135.1 28.0 173.8 28.0 C 204.1 28.0 229.0 47.6 240.0 75.5 C 251.0 47.6 275.9 28.0 306.2 28.0 C 344.9 28.0 378.0 56.0 378.0 100.7 C 378.0 151.0 322.8 206.9 240.0 274.0 Z" fill="#ffffff" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>
+<a href="https://github.com/Yazii4362/ReadMe.kit" target="_blank" rel="noopener"><rect x="162.7" y="290" width="154.6" height="22" rx="11" fill="rgba(13,13,22,0.05)" stroke="rgba(13,13,22,0.07)" stroke-width="1"/>
+<circle cx="174.7" cy="301" r="3" fill="#ff85c0"/>
+<text x="181.7" y="304.5" font-family="'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,'Liberation Sans','Apple SD Gothic Neo','Noto Sans KR','Noto Sans SC','PingFang SC','Microsoft YaHei','Noto Sans CJK KR','Malgun Gothic',sans-serif" font-size="10.5" font-weight="700" fill="rgba(13,13,22,0.62)" letter-spacing="0.1">Made with ReadMe.kit</text>
+<text x="308.3" y="304.5" text-anchor="end" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Noto Color Emoji SVGinOT','Segoe UI Symbol',sans-serif" font-size="10">⚡</text></a>
 </svg>

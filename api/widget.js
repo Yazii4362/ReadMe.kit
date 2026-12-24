@@ -462,7 +462,7 @@ function parseInput(searchParams) {
     const bg = STICKER_BG[bgRaw] ? bgRaw : (hex || 'white');
     const font = ['sans', 'serif', 'mono'].indexOf(parts[2]) >= 0 ? parts[2] : 'sans';
     const text = parts.slice(3).join(';').replace(/\r/g, '').split('\n').map(s => s.slice(0, 48)).slice(0, 3).join('\n').trim();
-    data.sticker = { shape, bg, font, text: text || '모하세요?' };
+    data.sticker = { shape, bg, font, text };
   }
 
   let order = null;
@@ -519,6 +519,7 @@ function stickerText(str, maxW, maxLines) {
 }
 
 function stickerTextSvg(txt, cx, cy, font, fill, weight) {
+  if (!txt.lines.some(Boolean)) return '';
   const n = txt.lines.length;
   const start = cy - ((n - 1) * txt.lh) / 2 + txt.size * 0.35;
   return txt.lines.map((ln, i) => ln
@@ -810,20 +811,23 @@ function drawSticker(st, y, o, uid) {
   const sw = 2.2;
   const weight = st.font === 'sans' ? 800 : 700;
   const F = (v) => Number(v).toFixed(1);
-  const text = st.text || '모하세요?';
+  const text = String(st.text == null ? '' : st.text).trim();
+  const blank = !text;
 
   if (st.shape === 'barcode') {
     const inner = CW - 40;
     const txt = stickerText(text, inner, 2);
     const padTop = 18, padBot = 14, barH = 34, stripH = 7;
-    const textH = txt.lines.length * txt.lh;
-    const Hc = padTop + textH + 16 + barH + 12 + stripH + padBot;
+    // A blank barcode label keeps only the stripes, code and colour strip — no empty headline or divider.
+    const textH = blank ? 0 : txt.lines.length * txt.lh;
+    const Hc = padTop + textH + (blank ? 0 : 16) + barH + 12 + stripH + padBot;
     const x0 = PAD, x1 = W - PAD;
     let svg = `<rect x="${x0}" y="${y}" width="${CW}" height="${Hc}" rx="8" fill="${fill}" stroke="${ink}" stroke-width="2"/>`;
-    svg += '\n' + stickerTextSvg(txt, CX, y + padTop + textH / 2, st.font, fg, weight);
+    const headSvg = blank ? '' : stickerTextSvg(txt, CX, y + padTop + textH / 2, st.font, fg, weight);
+    if (headSvg) svg += '\n' + headSvg;
     const lineY = y + padTop + textH + 5;
-    svg += `\n<rect x="${x0 + 20}" y="${lineY}" width="${CW - 40}" height="1.2" fill="${fg}" opacity="0.35"/>`;
-    const barTop = lineY + 9;
+    if (!blank) svg += `\n<rect x="${x0 + 20}" y="${lineY}" width="${CW - 40}" height="1.2" fill="${fg}" opacity="0.35"/>`;
+    const barTop = blank ? y + padTop : lineY + 9;
     const barsEnd = x0 + 22 + Math.round(inner * 0.64);
     let hash = 2166136261;
     for (const ch of [...String(text)]) { hash ^= ch.codePointAt(0); hash = Math.imul(hash, 16777619) >>> 0; }
@@ -864,7 +868,8 @@ function drawSticker(st, y, o, uid) {
         + `<circle cx="${F(CX - rx * 0.6 - 20)}" cy="${F(cy + ry + 25)}" r="6" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
         + `<circle cx="${F(CX - rx * 0.6 - 35)}" cy="${F(cy + ry + 36)}" r="3.6" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`;
     }
-    svg += '\n' + stickerTextSvg(txt, CX, cy, st.font, fg, weight);
+    const labelSvg = stickerTextSvg(txt, CX, cy, st.font, fg, weight);
+    if (labelSvg) svg += '\n' + labelSvg;
     return { svg, h: 2 * ry + tail };
   }
 
@@ -876,8 +881,9 @@ function drawSticker(st, y, o, uid) {
     const u = (ux) => F(x0 + (ux / 100) * 2 * rx);
     const v = (vy) => F(y + (vy / 88) * hh);
     const d = `M ${u(50)} ${v(88)} C ${u(20)} ${v(64)} ${u(0)} ${v(44)} ${u(0)} ${v(26)} C ${u(0)} ${v(10)} ${u(12)} ${v(0)} ${u(26)} ${v(0)} C ${u(37)} ${v(0)} ${u(46)} ${v(7)} ${u(50)} ${v(17)} C ${u(54)} ${v(7)} ${u(63)} ${v(0)} ${u(74)} ${v(0)} C ${u(88)} ${v(0)} ${u(100)} ${v(10)} ${u(100)} ${v(26)} C ${u(100)} ${v(44)} ${u(80)} ${v(64)} ${u(50)} ${v(88)} Z`;
-    const svg = `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>\n`
-      + stickerTextSvg(txt, CX, y + hh * 0.46, st.font, fg, weight);
+    const labelSvg = stickerTextSvg(txt, CX, y + hh * 0.46, st.font, fg, weight);
+    const svg = `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`
+      + (labelSvg ? '\n' + labelSvg : '');
     return { svg, h: hh + 4 };
   }
 
@@ -889,8 +895,9 @@ function drawSticker(st, y, o, uid) {
     const u = (ux) => F(x0 + (ux / 100) * 2 * rx);
     const v = (vy) => F(y + (vy / 100) * hh);
     const d = `M ${u(24)} ${v(94)} C ${u(10)} ${v(94)} ${u(1)} ${v(82)} ${u(2)} ${v(66)} C ${u(3)} ${v(48)} ${u(14)} ${v(38)} ${u(27)} ${v(40)} C ${u(30)} ${v(20)} ${u(42)} ${v(4)} ${u(56)} ${v(5)} C ${u(70)} ${v(6)} ${u(79)} ${v(20)} ${u(81)} ${v(38)} C ${u(86)} ${v(34)} ${u(96)} ${v(37)} ${u(99)} ${v(52)} C ${u(102)} ${v(70)} ${u(96)} ${v(90)} ${u(82)} ${v(92)} C ${u(76)} ${v(98)} ${u(66)} ${v(96)} ${u(61)} ${v(92)} C ${u(52)} ${v(99)} ${u(40)} ${v(98)} ${u(34)} ${v(92)} C ${u(30)} ${v(95)} ${u(26)} ${v(95)} ${u(24)} ${v(94)} Z`;
-    const svg = `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>\n`
-      + stickerTextSvg(txt, CX, y + hh * 0.52, st.font, fg, weight);
+    const labelSvg = stickerTextSvg(txt, CX, y + hh * 0.52, st.font, fg, weight);
+    const svg = `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`
+      + (labelSvg ? '\n' + labelSvg : '');
     return { svg, h: hh + 4 };
   }
 
@@ -898,8 +905,9 @@ function drawSticker(st, y, o, uid) {
     const txt = stickerText(text, CW - 60, 3);
     const w = Math.min(CW, Math.max(150, Math.ceil(txt.widest) + 56));
     const Hc = txt.lines.length * txt.lh + 36;
-    const svg = `<rect x="${F(CX - w / 2)}" y="${y}" width="${w}" height="${Hc}" rx="4" fill="${fill}" stroke="${ink}" stroke-width="3"/>\n`
-      + stickerTextSvg(txt, CX, y + Hc / 2, st.font, fg, weight);
+    const labelSvg = stickerTextSvg(txt, CX, y + Hc / 2, st.font, fg, weight);
+    const svg = `<rect x="${F(CX - w / 2)}" y="${y}" width="${w}" height="${Hc}" rx="4" fill="${fill}" stroke="${ink}" stroke-width="3"/>`
+      + (labelSvg ? '\n' + labelSvg : '');
     return { svg, h: Hc };
   }
 
@@ -914,18 +922,19 @@ function drawSticker(st, y, o, uid) {
     const cid = `rb${uid}`;
     const svg = `<clipPath id="${cid}"><path d="${d}"/></clipPath>\n<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`
       + `\n<g clip-path="url(#${cid})"><rect x="${x0}" y="${y}" width="${fold}" height="${Hc}" fill="${shade}"/><rect x="${x2}" y="${y}" width="${fold}" height="${Hc}" fill="${shade}"/></g>`
-      + `\n<path d="${d}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`
-      + '\n' + stickerTextSvg(txt, CX, y + Hc / 2, st.font, fg, weight);
-    return { svg, h: Hc };
+      + `\n<path d="${d}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    const labelSvg = stickerTextSvg(txt, CX, y + Hc / 2, st.font, fg, weight);
+    return { svg: labelSvg ? svg + '\n' + labelSvg : svg, h: Hc };
   }
 
   // unknown shape → simple oval fallback
   const txt = stickerText(text, 250, 3);
   const rx = Math.min(198, Math.max(118, Math.ceil(txt.widest / 2) + 54));
   const ry = Math.max(54, Math.ceil((txt.lines.length * txt.lh) / 2) + 34);
+  const fallbackLabel = stickerTextSvg(txt, CX, y + ry, st.font, fg, weight);
   return {
-    svg: `<ellipse cx="${CX}" cy="${y + ry}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>\n`
-      + stickerTextSvg(txt, CX, y + ry, st.font, fg, weight),
+    svg: `<ellipse cx="${CX}" cy="${y + ry}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
+      + (fallbackLabel ? '\n' + fallbackLabel : ''),
     h: 2 * ry,
   };
 }
@@ -1062,8 +1071,9 @@ function buildCardSVG(o) {
 
   const H = Math.max(112, Math.ceil(y));
   const svgParts = parts.join('\n');
+  const stTitle = d.sticker ? String(d.sticker.text || '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
   const title = (d.name && d.name.name) ? `${d.name.name} — ReadMe.kit widget` :
-    (d.sticker ? `${String(d.sticker.text || '').split('\n')[0].slice(0, 40)} — ReadMe.kit sticker` : 'ReadMe.kit widget');
+    (d.sticker ? (stTitle ? `${stTitle} — ReadMe.kit sticker` : 'ReadMe.kit Y2K sticker') : 'ReadMe.kit widget');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">
 <title>${esc(title)}</title>

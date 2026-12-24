@@ -111,7 +111,7 @@
     WE.style = (tpl.style || 'glass');
     WE.accent = (tpl.accentColor || '#A78BFA').toUpperCase();
     WE.blocks = tpl.blocks.map(b => ({ id: uid(), type: b.type, data: JSON.parse(JSON.stringify(b.data)), collapsed: false }));
-    WE.blockTab = 'core';
+    WE.blockTab = hasStickerBlock(tpl) ? 'extra' : 'core';
     syncURL(id);
     renderPresetActive();
     renderStyleUI();
@@ -158,9 +158,24 @@
     grid.onclick = (e) => {
       const b = e.target.closest('.preset-thumb');
       if (!b) return;
-      applyTemplate(b.getAttribute('data-id'));
-      if (window.innerWidth <= 980) switchMobileTab('blocks');
+      const id = b.getAttribute('data-id');
+      applyTemplate(id);
+      if (window.innerWidth <= 980) {
+        switchMobileTab('blocks');
+        if (hasStickerBlock(window.getById ? window.getById(id) : null)) revealStickerField();
+      }
     };
+  }
+
+  function hasStickerBlock(tpl) {
+    return !!(tpl && (tpl.type === 'sticker' || (tpl.blocks || []).some(b => b.type === 'sticker')));
+  }
+  // Mobile: bring the sticker message textarea into view so a blank bubble can be typed into right away.
+  function revealStickerField() {
+    setTimeout(() => {
+      const ta = document.querySelector('.block-item[data-type="sticker"] textarea');
+      if (ta && ta.scrollIntoView) ta.scrollIntoView({ block: 'center' });
+    }, 90);
   }
 
   function renderPresetActive() {
@@ -259,7 +274,7 @@
     trophy: () => ({ username: 'octocat' }),
     snake: () => ({ username: 'octocat', dark: false }),
     coffee: () => ({ cups: '2', maxCups: '4', drinkEmoji: '☕' }),
-    sticker: () => ({ shape: 'oval', bg: 'white', font: 'sans', text: '모하세요?' }),
+    sticker: () => ({ shape: 'oval', bg: 'white', font: 'sans', text: '' }),
   };
 
   function addBlock(type) {
@@ -420,7 +435,7 @@
             </select></div>`;
       case 'sticker':
         return `<div class="field-row"><label class="field-label">${esc(tr('b.f.stickerText'))}</label>
-            <textarea class="field-input" rows="2" placeholder="${esc(tr('b.f.stickerText'))}" oninput="weSet('${b.id}','text',this.value)">${esc(d.text || '')}</textarea></div>` +
+            <textarea class="field-input" rows="2" placeholder="${esc(tr('b.f.stickerPh'))}" oninput="weSet('${b.id}','text',this.value)">${esc(d.text || '')}</textarea></div>` +
           `<div class="field-row"><label class="field-label">${esc(tr('b.f.shape'))}</label>
             <select class="field-select" onchange="weSet('${b.id}','shape',this.value)">${STICKER_SHAPES.map(s => `<option value="${s}" ${(d.shape || 'oval') === s ? 'selected' : ''}>${esc(tr('b.shape.' + s))}</option>`).join('')}</select></div>` +
           `<div class="field-row"><label class="field-label">${esc(tr('b.f.bg'))}</label>
@@ -550,7 +565,7 @@
         case 'sticker': {
           order.push('sticker');
           const txt = String(d.text == null ? '' : d.text).replace(/\r/g, '').replace(/;/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 140);
-          p.set('sticker', `${d.shape || 'oval'};${d.bg || 'white'};${d.font || 'sans'};${txt || '모하세요?'}`);
+          p.set('sticker', `${d.shape || 'oval'};${d.bg || 'white'};${d.font || 'sans'};${txt}`);
           break;
         }
       }
@@ -720,6 +735,10 @@
     const wanted = params.get('template') || params.get('preset');
     const start = (wanted && window.getById(wanted)) ? wanted : 'stats-05';
     applyTemplate(start);
+    if (window.innerWidth <= 980 && hasStickerBlock(window.getById ? window.getById(start) : null)) {
+      switchMobileTab('blocks');
+      revealStickerField();
+    }
     renderPresetGrid();
     loadPreview();
   }
