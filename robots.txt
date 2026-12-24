@@ -5,4 +5,4 @@ Allow: /api/widget
 User-agent: Mediapartners-Google
 Allow: /
 
-Sitemap: https://readmekit.vercel.app/sitemap.xml
+Sitemap: https://readmekit-chi.vercel.app/sitemap.xml
