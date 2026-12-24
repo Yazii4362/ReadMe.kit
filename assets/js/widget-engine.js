@@ -643,6 +643,20 @@
     qsa('.bsec').forEach(s => s.classList.toggle('active', s.getAttribute('data-panel') === tab));
     const panel = $('#panel-left');
     if (panel) panel.scrollTop = 0;
+    // The AdSense unit inside the Style panel must only be pushed once it has layout (width > 0),
+    // otherwise AdSense throws "No slot size for availableWidth=0".
+    if (tab === 'style') setTimeout(ensureBuilderAd, 60);
+  }
+
+  let _builderAdPushed = false;
+  function ensureBuilderAd() {
+    if (_builderAdPushed) return;
+    const ins = document.querySelector('.ad-slot-left .adsbygoogle');
+    if (!ins) return;
+    const r = ins.getBoundingClientRect();
+    if (r.width < 50 || r.height < 20) return;
+    _builderAdPushed = true;
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* ignore */ }
   }
   function openCodeSheet(open) {
     document.body.classList.toggle('code-open', open);
@@ -672,7 +686,7 @@
     const pt = $('#preview-toggle'); if (pt) pt.addEventListener('click', togglePreview);
     const cred = $('#credit-toggle'); if (cred) cred.addEventListener('change', () => { WE.credit = cred.checked; updatePreview(); });
     const reset = $('#reset-btn'); if (reset) reset.addEventListener('click', () => { applyTemplate(WE.templateId || 'stats-05'); if (window.innerWidth <= 980) switchMobileTab('templates'); });
-    if (window.innerWidth <= 980) switchMobileTab('templates');
+    if (window.innerWidth <= 980) switchMobileTab('templates'); else setTimeout(ensureBuilderAd, 80);
   }
 
   function init() {
