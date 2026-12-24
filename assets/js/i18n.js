@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════
    ReadMe.kit — i18n.js
-   EN (default) · ZH · KO   ·   data-i18n / data-i18n-ph / data-i18n-title
+   KO (default) · EN · ZH   ·   data-i18n / data-i18n-ph / data-i18n-title / data-i18n-doctitle
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -213,12 +213,20 @@
     'privacy.updated':  { en: 'Last updated: December 25, 2026', zh: '最近更新：2026年12月25日', ko: '최종 수정: 2026년 12월 25일' },
     'terms.title':      { en: 'Terms of Use', zh: '使用条款', ko: '이용약관' },
     'terms.updated':    { en: 'Last updated: December 25, 2026', zh: '最近更新：2026年12月25日', ko: '최종 수정: 2026년 12월 25일' },
+
+    /* ───────────── document titles ───────────── */
+    'doctitle.index':   { en: 'GitHub Profile README Generator & Widget Studio — ReadMe.kit', zh: 'GitHub 个人主页 README 生成器与小组件工作室 — ReadMe.kit', ko: 'GitHub 프로필 README 생성기 & 위젯 스튜디오 — ReadMe.kit' },
+    'doctitle.gallery': { en: 'Widget Gallery — 109 Free GitHub Profile README Templates | ReadMe.kit', zh: '小组件模板库 — 109 款免费 GitHub 个人主页 README 模板 | ReadMe.kit', ko: '위젯 갤러리 — 무료 GitHub 프로필 README 템플릿 109종 | ReadMe.kit' },
+    'doctitle.builder': { en: 'Widget Studio — GitHub Profile README Builder | ReadMe.kit', zh: '小组件工作室 — GitHub 个人主页 README 生成器 | ReadMe.kit', ko: '위젯 스튜디오 — GitHub 프로필 README 빌더 | ReadMe.kit' },
+    'doctitle.about':   { en: 'About — ReadMe.kit · Free GitHub Profile README Generator', zh: '关于 — ReadMe.kit · 免费的 GitHub 个人主页 README 生成器', ko: '소개 — ReadMe.kit · 무료 GitHub 프로필 README 생성기' },
+    'doctitle.privacy': { en: 'Privacy Policy — ReadMe.kit', zh: '隐私政策 — ReadMe.kit', ko: '개인정보처리방침 — ReadMe.kit' },
+    'doctitle.terms':   { en: 'Terms of Use — ReadMe.kit', zh: '使用条款 — ReadMe.kit', ko: '이용약관 — ReadMe.kit' },
   };
 
   const LANGS = ['en', 'zh', 'ko'];
-  let lang = 'en';
-  try { lang = localStorage.getItem('rmk-lang') || 'en'; } catch (e) { /* ignore */ }
-  if (!LANGS.includes(lang)) lang = 'en';
+  let lang = 'ko';
+  try { lang = localStorage.getItem('rmk-lang') || 'ko'; } catch (e) { /* ignore */ }
+  if (!LANGS.includes(lang)) lang = 'ko';
 
   function t(key, vars) {
     const row = DICT[key];
@@ -237,6 +245,11 @@
     scope.querySelectorAll('[data-i18n-ph]').forEach(el => el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))));
     scope.querySelectorAll('[data-i18n-title]').forEach(el => el.setAttribute('title', t(el.getAttribute('data-i18n-title'))));
     scope.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))));
+    scope.querySelectorAll('[data-i18n-doctitle]').forEach(el => {
+      const k = el.getAttribute('data-i18n-doctitle');
+      const v = t(k);
+      if (v !== k) document.title = v;
+    });
     document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : lang === 'ko' ? 'ko' : 'en');
     document.querySelectorAll('[data-lang-btn]').forEach(b => {
       const on = b.getAttribute('data-lang-btn') === lang;
