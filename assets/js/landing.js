@@ -27,7 +27,7 @@
     const grid = document.getElementById('featured-grid');
     if (!grid) return;
     grid.innerHTML = featured().map(tpl => `
-      <a class="tpl-card" href="builder.html?template=${encodeURIComponent(tpl.id)}" data-id="${esc(tpl.id)}">
+      <a class="tpl-card" href="builder.html?template=${encodeURIComponent(tpl.id)}" data-id="${esc(tpl.id)}" data-type="${esc(tpl.type)}" title="${esc(tplTitle(tpl))}">
         <div class="tpl-thumb">
           <img src="assets/previews/${esc(tpl.id)}.svg" alt="${esc(tplTitle(tpl))} widget preview" loading="lazy" decoding="async" width="480" height="300">
           ${tpl.badge ? `<span class="tpl-badge ${tpl.badge === 'HOT' ? 'hot' : ''}">${esc(tpl.badge)}</span>` : ''}

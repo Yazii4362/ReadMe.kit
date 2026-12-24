@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T20:10:45.417Z",
+ "generated": "2026-12-24T20:30:46.334Z",
  "count": 121,
  "items": [
   {
@@ -390,13 +390,13 @@
    "id": "sticker-02",
    "type": "sticker",
    "theme": "sticker-white",
-   "bytes": 1609
+   "bytes": 1604
   },
   {
    "id": "sticker-03",
    "type": "sticker",
    "theme": "sticker-blush",
-   "bytes": 1724
+   "bytes": 1725
   },
   {
    "id": "sticker-04",
@@ -408,25 +408,25 @@
    "id": "sticker-05",
    "type": "sticker",
    "theme": "sticker-white",
-   "bytes": 1652
+   "bytes": 1653
   },
   {
    "id": "sticker-06",
    "type": "sticker",
    "theme": "sticker-white",
-   "bytes": 1924
+   "bytes": 1932
   },
   {
    "id": "sticker-07",
    "type": "sticker",
    "theme": "sticker-white",
-   "bytes": 1394
+   "bytes": 1395
   },
   {
    "id": "sticker-08",
    "type": "sticker",
    "theme": "sticker-ivory",
-   "bytes": 4295
+   "bytes": 4304
   },
   {
    "id": "sticker-09",
@@ -438,13 +438,13 @@
    "id": "sticker-10",
    "type": "sticker",
    "theme": "sticker-white",
-   "bytes": 1394
+   "bytes": 1395
   },
   {
    "id": "sticker-11",
    "type": "sticker",
    "theme": "sticker-ivory",
-   "bytes": 1652
+   "bytes": 1653
   },
   {
    "id": "sticker-12",

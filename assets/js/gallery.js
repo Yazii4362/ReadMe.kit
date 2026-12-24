@@ -31,8 +31,8 @@
   function cardHTML(tpl) {
     const badge = tpl.badge ? `<span class="tpl-badge ${tpl.badge === 'HOT' ? 'hot' : ''}">${esc(tpl.badge)}</span>` : '';
     return `
-      <a class="tpl-card" href="builder.html?template=${encodeURIComponent(tpl.id)}" data-id="${esc(tpl.id)}">
-        <div class="tpl-thumb" style="background:radial-gradient(120% 120% at 50% 0%, rgba(167,139,250,.16), rgba(255,255,255,.02) 70%)">
+      <a class="tpl-card" href="builder.html?template=${encodeURIComponent(tpl.id)}" data-id="${esc(tpl.id)}" data-type="${esc(tpl.type)}" title="${esc(tplTitle(tpl))}">
+        <div class="tpl-thumb">
           <img src="assets/previews/${esc(tpl.id)}.svg" alt="${esc(tplTitle(tpl))} widget preview" loading="lazy" decoding="async" width="480" height="300">
           ${badge}
         </div>

@@ -813,130 +813,150 @@ function drawSticker(st, y, o, uid) {
   const F = (v) => Number(v).toFixed(1);
   const text = String(st.text == null ? '' : st.text).trim();
   const blank = !text;
+  // Every shape sits in the same 480×202 stage, so a blank sticker card is always 480×300 (16:10)
+  // and the gallery / builder thumbnails line up; shapes shorter than the stage are centred in it.
+  const STAGE_H = 202;
+  const place = (hs, draw) => {
+    const h = Math.max(STAGE_H, Math.ceil(hs));
+    const oy = Math.round((h - hs) / 2);
+    return { svg: draw(y + oy), h };
+  };
 
   if (st.shape === 'barcode') {
     const inner = CW - 40;
     const txt = stickerText(text, inner, 2);
-    const padTop = 18, padBot = 14, barH = 34, stripH = 7;
+    const lines = blank ? 0 : txt.lines.length;
+    const padTop = 26, padBot = 22, barH = 68, stripH = 10, gap = 14;
     // A blank barcode label keeps only the stripes, code and colour strip — no empty headline or divider.
-    const textH = blank ? 0 : txt.lines.length * txt.lh;
-    const Hc = padTop + textH + (blank ? 0 : 16) + barH + 12 + stripH + padBot;
-    const x0 = PAD, x1 = W - PAD;
-    let svg = `<rect x="${x0}" y="${y}" width="${CW}" height="${Hc}" rx="8" fill="${fill}" stroke="${ink}" stroke-width="2"/>`;
-    const headSvg = blank ? '' : stickerTextSvg(txt, CX, y + padTop + textH / 2, st.font, fg, weight);
-    if (headSvg) svg += '\n' + headSvg;
-    const lineY = y + padTop + textH + 5;
-    if (!blank) svg += `\n<rect x="${x0 + 20}" y="${lineY}" width="${CW - 40}" height="1.2" fill="${fg}" opacity="0.35"/>`;
-    const barTop = blank ? y + padTop : lineY + 9;
-    const barsEnd = x0 + 22 + Math.round(inner * 0.64);
-    let hash = 2166136261;
-    for (const ch of [...String(text)]) { hash ^= ch.codePointAt(0); hash = Math.imul(hash, 16777619) >>> 0; }
-    let seed = (hash || 1) >>> 0;
-    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-    let bx = x0 + 22, bars = '';
-    while (bx < barsEnd - 2) {
-      const bw = Math.min(1.6 + Math.floor(rnd() * 4) * 1.1, barsEnd - bx);
-      bars += `<rect x="${bx.toFixed(1)}" y="${barTop}" width="${bw.toFixed(1)}" height="${barH}" fill="${fg}"/>`;
-      bx += bw + 2.2 + Math.floor(rnd() * 2) * 1.3;
-    }
-    svg += '\n' + bars;
-    const code = String(1000 + (hash % 9000));
-    svg += `\n<text x="${x1 - 22}" y="${barTop + barH - 4}" text-anchor="end" font-family="${STICKER_FONTS.mono}" font-size="20" font-weight="700" fill="${fg}">${code}</text>`;
-    const stripY = barTop + barH + 12;
-    const stripW = CW - 44;
-    const cid = `bk${uid}`;
-    svg += `\n<clipPath id="${cid}"><rect x="${x0 + 22}" y="${stripY}" width="${stripW}" height="${stripH}" rx="3"/></clipPath>`
-      + `<g clip-path="url(#${cid})"><rect x="${x0 + 22}" y="${stripY}" width="${F(stripW * 0.28)}" height="${stripH}" fill="#2f6fdb"/><rect x="${F(x0 + 22 + stripW * 0.28)}" y="${stripY}" width="${F(stripW * 0.72)}" height="${stripH}" fill="#00a651"/></g>`;
-    return { svg, h: Hc };
+    const textH = lines * txt.lh;
+    const Hc = padTop + textH + (blank ? 0 : gap) + barH + gap + stripH + padBot;
+    return place(Hc, (ty) => {
+      const x0 = PAD, x1 = W - PAD;
+      let svg = `<rect x="${x0}" y="${ty}" width="${CW}" height="${Hc}" rx="10" fill="${fill}" stroke="${ink}" stroke-width="2"/>`;
+      const headSvg = blank ? '' : stickerTextSvg(txt, CX, ty + padTop + textH / 2, st.font, fg, weight);
+      if (headSvg) svg += '\n' + headSvg;
+      const lineY = ty + padTop + textH + 5;
+      if (!blank) svg += `\n<rect x="${x0 + 20}" y="${lineY}" width="${CW - 40}" height="1.2" fill="${fg}" opacity="0.35"/>`;
+      const barTop = blank ? ty + padTop : lineY + 9;
+      const barsEnd = x0 + 22 + Math.round(inner * 0.64);
+      let hash = 2166136261;
+      for (const ch of [...String(text)]) { hash ^= ch.codePointAt(0); hash = Math.imul(hash, 16777619) >>> 0; }
+      let seed = (hash || 1) >>> 0;
+      const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+      let bx = x0 + 22, bars = '';
+      while (bx < barsEnd - 2) {
+        const bw = Math.min(1.6 + Math.floor(rnd() * 4) * 1.1, barsEnd - bx);
+        bars += `<rect x="${bx.toFixed(1)}" y="${barTop}" width="${bw.toFixed(1)}" height="${barH}" fill="${fg}"/>`;
+        bx += bw + 2.2 + Math.floor(rnd() * 2) * 1.3;
+      }
+      svg += '\n' + bars;
+      const code = String(1000 + (hash % 9000));
+      svg += `\n<text x="${x1 - 22}" y="${barTop + barH - 4}" text-anchor="end" font-family="${STICKER_FONTS.mono}" font-size="22" font-weight="700" fill="${fg}">${code}</text>`;
+      const stripY = barTop + barH + gap;
+      const stripW = CW - 44;
+      const cid = `bk${uid}`;
+      svg += `\n<clipPath id="${cid}"><rect x="${x0 + 22}" y="${stripY}" width="${stripW}" height="${stripH}" rx="3"/></clipPath>`
+        + `<g clip-path="url(#${cid})"><rect x="${x0 + 22}" y="${stripY}" width="${F(stripW * 0.28)}" height="${stripH}" fill="#2f6fdb"/><rect x="${F(x0 + 22 + stripW * 0.28)}" y="${stripY}" width="${F(stripW * 0.72)}" height="${stripH}" fill="#00a651"/></g>`;
+      return svg;
+    });
   }
 
   if (st.shape === 'oval' || st.shape === 'thought') {
     const txt = stickerText(text, 250, 3);
-    const rx = Math.min(198, Math.max(118, Math.ceil(txt.widest / 2) + 54));
-    const textH = txt.lines.length * txt.lh;
-    const ry = Math.max(54, Math.ceil(textH / 2) + 34);
-    const cy = y + ry;
+    const textH = blank ? 0 : txt.lines.length * txt.lh;
+    const rx = Math.min(198, Math.max(152, Math.ceil(txt.widest / 2) + 58));
+    const ry = Math.max(st.shape === 'oval' ? 84 : 80, Math.ceil(textH / 2) + 34);
     const tail = st.shape === 'oval' ? 34 : 42;
-    let svg = '';
-    if (st.shape === 'oval') {
-      const pt = (deg) => { const a = deg * Math.PI / 180; return [CX + rx * Math.cos(a), cy + ry * Math.sin(a)]; };
-      const a1 = pt(116), a2 = pt(64), tip = [CX + rx * 0.46, cy + ry + tail];
-      svg += `<path d="M ${F(a1[0])} ${F(a1[1])} A ${rx} ${ry} 0 1 1 ${F(a2[0])} ${F(a2[1])} L ${F(tip[0])} ${F(tip[1])} Z" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-    } else {
-      svg += `<ellipse cx="${CX}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
-        + `\n<circle cx="${F(CX - rx * 0.6)}" cy="${F(cy + ry + 9)}" r="9" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
-        + `<circle cx="${F(CX - rx * 0.6 - 20)}" cy="${F(cy + ry + 25)}" r="6" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
-        + `<circle cx="${F(CX - rx * 0.6 - 35)}" cy="${F(cy + ry + 36)}" r="3.6" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`;
-    }
-    const labelSvg = stickerTextSvg(txt, CX, cy, st.font, fg, weight);
-    if (labelSvg) svg += '\n' + labelSvg;
-    return { svg, h: 2 * ry + tail };
+    return place(2 * ry + tail, (ty) => {
+      const cy = ty + ry;
+      let svg = '';
+      if (st.shape === 'oval') {
+        const pt = (deg) => { const a = deg * Math.PI / 180; return [CX + rx * Math.cos(a), cy + ry * Math.sin(a)]; };
+        const a1 = pt(116), a2 = pt(64), tip = [CX + rx * 0.46, cy + ry + tail];
+        svg += `<path d="M ${F(a1[0])} ${F(a1[1])} A ${rx} ${ry} 0 1 1 ${F(a2[0])} ${F(a2[1])} L ${F(tip[0])} ${F(tip[1])} Z" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+      } else {
+        svg += `<ellipse cx="${CX}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
+          + `\n<circle cx="${F(CX - rx * 0.6)}" cy="${F(cy + ry + 9)}" r="9" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
+          + `<circle cx="${F(CX - rx * 0.6 - 20)}" cy="${F(cy + ry + 25)}" r="6" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
+          + `<circle cx="${F(CX - rx * 0.6 - 35)}" cy="${F(cy + ry + 36)}" r="3.6" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`;
+      }
+      const labelSvg = stickerTextSvg(txt, CX, cy, st.font, fg, weight);
+      if (labelSvg) svg += '\n' + labelSvg;
+      return svg;
+    });
   }
 
   if (st.shape === 'heart') {
     const txt = stickerText(text, 210, 3);
-    const rx = Math.min(198, Math.max(138, Math.ceil(txt.widest / 2) + 62));
-    const hh = Math.round(rx * 1.78);
-    const x0 = CX - rx;
-    const u = (ux) => F(x0 + (ux / 100) * 2 * rx);
-    const v = (vy) => F(y + (vy / 88) * hh);
-    const d = `M ${u(50)} ${v(88)} C ${u(20)} ${v(64)} ${u(0)} ${v(44)} ${u(0)} ${v(26)} C ${u(0)} ${v(10)} ${u(12)} ${v(0)} ${u(26)} ${v(0)} C ${u(37)} ${v(0)} ${u(46)} ${v(7)} ${u(50)} ${v(17)} C ${u(54)} ${v(7)} ${u(63)} ${v(0)} ${u(74)} ${v(0)} C ${u(88)} ${v(0)} ${u(100)} ${v(10)} ${u(100)} ${v(26)} C ${u(100)} ${v(44)} ${u(80)} ${v(64)} ${u(50)} ${v(88)} Z`;
-    const labelSvg = stickerTextSvg(txt, CX, y + hh * 0.46, st.font, fg, weight);
-    const svg = `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`
-      + (labelSvg ? '\n' + labelSvg : '');
-    return { svg, h: hh + 4 };
+    const rx = Math.min(198, Math.max(150, Math.ceil(txt.widest / 2) + 64));
+    const hh = Math.round(rx * 1.32);
+    return place(hh + 4, (ty) => {
+      const x0 = CX - rx;
+      const u = (ux) => F(x0 + (ux / 100) * 2 * rx);
+      const v = (vy) => F(ty + (vy / 88) * hh);
+      const d = `M ${u(50)} ${v(88)} C ${u(20)} ${v(64)} ${u(0)} ${v(44)} ${u(0)} ${v(26)} C ${u(0)} ${v(10)} ${u(12)} ${v(0)} ${u(26)} ${v(0)} C ${u(37)} ${v(0)} ${u(46)} ${v(7)} ${u(50)} ${v(17)} C ${u(54)} ${v(7)} ${u(63)} ${v(0)} ${u(74)} ${v(0)} C ${u(88)} ${v(0)} ${u(100)} ${v(10)} ${u(100)} ${v(26)} C ${u(100)} ${v(44)} ${u(80)} ${v(64)} ${u(50)} ${v(88)} Z`;
+      const labelSvg = stickerTextSvg(txt, CX, ty + hh * 0.46, st.font, fg, weight);
+      return `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`
+        + (labelSvg ? '\n' + labelSvg : '');
+    });
   }
 
   if (st.shape === 'cloud') {
     const txt = stickerText(text, 216, 3);
-    const rx = Math.min(200, Math.max(142, Math.ceil(txt.widest / 2) + 72));
-    const hh = Math.round(rx * 1.12);
-    const x0 = CX - rx;
-    const u = (ux) => F(x0 + (ux / 100) * 2 * rx);
-    const v = (vy) => F(y + (vy / 100) * hh);
-    const d = `M ${u(24)} ${v(94)} C ${u(10)} ${v(94)} ${u(1)} ${v(82)} ${u(2)} ${v(66)} C ${u(3)} ${v(48)} ${u(14)} ${v(38)} ${u(27)} ${v(40)} C ${u(30)} ${v(20)} ${u(42)} ${v(4)} ${u(56)} ${v(5)} C ${u(70)} ${v(6)} ${u(79)} ${v(20)} ${u(81)} ${v(38)} C ${u(86)} ${v(34)} ${u(96)} ${v(37)} ${u(99)} ${v(52)} C ${u(102)} ${v(70)} ${u(96)} ${v(90)} ${u(82)} ${v(92)} C ${u(76)} ${v(98)} ${u(66)} ${v(96)} ${u(61)} ${v(92)} C ${u(52)} ${v(99)} ${u(40)} ${v(98)} ${u(34)} ${v(92)} C ${u(30)} ${v(95)} ${u(26)} ${v(95)} ${u(24)} ${v(94)} Z`;
-    const labelSvg = stickerTextSvg(txt, CX, y + hh * 0.52, st.font, fg, weight);
-    const svg = `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`
-      + (labelSvg ? '\n' + labelSvg : '');
-    return { svg, h: hh + 4 };
+    const rx = Math.min(200, Math.max(160, Math.ceil(txt.widest / 2) + 72));
+    const hh = Math.round(rx * 1.24);
+    return place(hh + 4, (ty) => {
+      const x0 = CX - rx;
+      const u = (ux) => F(x0 + (ux / 100) * 2 * rx);
+      const v = (vy) => F(ty + (vy / 100) * hh);
+      const d = `M ${u(24)} ${v(94)} C ${u(10)} ${v(94)} ${u(1)} ${v(82)} ${u(2)} ${v(66)} C ${u(3)} ${v(48)} ${u(14)} ${v(38)} ${u(27)} ${v(40)} C ${u(30)} ${v(20)} ${u(42)} ${v(4)} ${u(56)} ${v(5)} C ${u(70)} ${v(6)} ${u(79)} ${v(20)} ${u(81)} ${v(38)} C ${u(86)} ${v(34)} ${u(96)} ${v(37)} ${u(99)} ${v(52)} C ${u(102)} ${v(70)} ${u(96)} ${v(90)} ${u(82)} ${v(92)} C ${u(76)} ${v(98)} ${u(66)} ${v(96)} ${u(61)} ${v(92)} C ${u(52)} ${v(99)} ${u(40)} ${v(98)} ${u(34)} ${v(92)} C ${u(30)} ${v(95)} ${u(26)} ${v(95)} ${u(24)} ${v(94)} Z`;
+      const labelSvg = stickerTextSvg(txt, CX, ty + hh * 0.52, st.font, fg, weight);
+      return `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`
+        + (labelSvg ? '\n' + labelSvg : '');
+    });
   }
 
   if (st.shape === 'box') {
     const txt = stickerText(text, CW - 60, 3);
-    const w = Math.min(CW, Math.max(150, Math.ceil(txt.widest) + 56));
-    const Hc = txt.lines.length * txt.lh + 36;
-    const labelSvg = stickerTextSvg(txt, CX, y + Hc / 2, st.font, fg, weight);
-    const svg = `<rect x="${F(CX - w / 2)}" y="${y}" width="${w}" height="${Hc}" rx="4" fill="${fill}" stroke="${ink}" stroke-width="3"/>`
-      + (labelSvg ? '\n' + labelSvg : '');
-    return { svg, h: Hc };
+    const lines = blank ? 0 : txt.lines.length;
+    const w = Math.min(CW, Math.max(300, Math.ceil(txt.widest) + 68));
+    const Hc = Math.max(140, lines * txt.lh + 52);
+    return place(Hc, (ty) => {
+      const labelSvg = stickerTextSvg(txt, CX, ty + Hc / 2, st.font, fg, weight);
+      return `<rect x="${F(CX - w / 2)}" y="${ty}" width="${w}" height="${Hc}" rx="10" fill="${fill}" stroke="${ink}" stroke-width="3"/>`
+        + (labelSvg ? '\n' + labelSvg : '');
+    });
   }
 
   if (st.shape === 'ribbon') {
-    const fold = 32;
+    const fold = 34;
     const x0 = PAD, x3 = W - PAD, x1 = PAD + fold, x2 = W - PAD - fold;
     const txt = stickerText(text, (x2 - x1) - 40, 3);
-    const Hc = Math.max(64, txt.lines.length * txt.lh + 26);
-    const y2 = y + Hc, mid = y + Hc / 2, notch = 20;
-    const d = `M ${x1} ${y} L ${x0} ${y} L ${x0 + notch} ${mid} L ${x0} ${y2} L ${x1} ${y2} L ${x2} ${y2} L ${x3} ${y2} L ${x3 - notch} ${mid} L ${x3} ${y} L ${x2} ${y} Z`;
-    const shade = lum < 0.3 ? mix(fill, '#ffffff', 0.16) : mix(fill, '#000000', 0.14);
-    const cid = `rb${uid}`;
-    const svg = `<clipPath id="${cid}"><path d="${d}"/></clipPath>\n<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`
-      + `\n<g clip-path="url(#${cid})"><rect x="${x0}" y="${y}" width="${fold}" height="${Hc}" fill="${shade}"/><rect x="${x2}" y="${y}" width="${fold}" height="${Hc}" fill="${shade}"/></g>`
-      + `\n<path d="${d}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-    const labelSvg = stickerTextSvg(txt, CX, y + Hc / 2, st.font, fg, weight);
-    return { svg: labelSvg ? svg + '\n' + labelSvg : svg, h: Hc };
+    const lines = blank ? 0 : txt.lines.length;
+    const Hc = Math.max(112, lines * txt.lh + 40);
+    return place(Hc, (ty) => {
+      const y2 = ty + Hc, mid = ty + Hc / 2, notch = 22;
+      const d = `M ${x1} ${ty} L ${x0} ${ty} L ${x0 + notch} ${mid} L ${x0} ${y2} L ${x1} ${y2} L ${x2} ${y2} L ${x3} ${y2} L ${x3 - notch} ${mid} L ${x3} ${ty} L ${x2} ${ty} Z`;
+      const shade = lum < 0.3 ? mix(fill, '#ffffff', 0.16) : mix(fill, '#000000', 0.14);
+      const cid = `rb${uid}`;
+      const svg = `<clipPath id="${cid}"><path d="${d}"/></clipPath>\n<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`
+        + `\n<g clip-path="url(#${cid})"><rect x="${x0}" y="${ty}" width="${fold}" height="${Hc}" fill="${shade}"/><rect x="${x2}" y="${ty}" width="${fold}" height="${Hc}" fill="${shade}"/></g>`
+        + `\n<path d="${d}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+      const labelSvg = stickerTextSvg(txt, CX, ty + Hc / 2, st.font, fg, weight);
+      return labelSvg ? svg + '\n' + labelSvg : svg;
+    });
   }
 
   // unknown shape → simple oval fallback
   const txt = stickerText(text, 250, 3);
-  const rx = Math.min(198, Math.max(118, Math.ceil(txt.widest / 2) + 54));
-  const ry = Math.max(54, Math.ceil((txt.lines.length * txt.lh) / 2) + 34);
-  const fallbackLabel = stickerTextSvg(txt, CX, y + ry, st.font, fg, weight);
-  return {
-    svg: `<ellipse cx="${CX}" cy="${y + ry}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
-      + (fallbackLabel ? '\n' + fallbackLabel : ''),
-    h: 2 * ry,
-  };
+  const textH = blank ? 0 : txt.lines.length * txt.lh;
+  const rx = Math.min(198, Math.max(152, Math.ceil(txt.widest / 2) + 58));
+  const ry = Math.max(84, Math.ceil(textH / 2) + 34);
+  return place(2 * ry, (ty) => {
+    const fallbackLabel = stickerTextSvg(txt, CX, ty + ry, st.font, fg, weight);
+    return `<ellipse cx="${CX}" cy="${ty + ry}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="${sw}"/>`
+      + (fallbackLabel ? '\n' + fallbackLabel : '');
+  });
 }
 
 /* ── full-bleed SVG modes ── */

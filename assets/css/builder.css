@@ -98,8 +98,8 @@ body.builder-page::before { position: fixed; }
 }
 .preset-thumb:hover { border-color: var(--line-2); background: var(--surface-2); }
 .preset-thumb.on { border-color: var(--lime); box-shadow: 0 0 0 2px rgba(212, 245, 60, 0.18); }
-.preset-swatch { position: relative; height: 44px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: center; }
-.preset-swatch img { width: 100%; height: 100%; object-fit: cover; opacity: 0.92; }
+.preset-swatch { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: center; padding: 4px; }
+.preset-swatch img { display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0.95; }
 .preset-badge { position: absolute; top: 3px; right: 3px; padding: 1px 5px; border-radius: 999px; background: var(--lime); color: #0b0b10; font-family: var(--font-mono); font-size: 8px; font-weight: 800; }
 .preset-thumb-name { font-size: 10.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 1px; }
 .preset-thumb.on .preset-thumb-name { color: var(--text); }
